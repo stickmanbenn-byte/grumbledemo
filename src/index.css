@@ -1,0 +1,224 @@
+@import url('https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:ital,wght@0,400;0,700;0,800;1,400&family=Permanent+Marker&display=swap');
+
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #F2E6CF;
+  --color-paper-2: #EAD9B8;
+  --color-ink: #241C15;
+  --color-ketchup: #D64526;
+  --color-ketchup-2: #A6331A;
+  --color-mustard: #E8A93C;
+  --color-pickle: #6B8E4E;
+  --color-pickle-2: #4E6B37;
+  --color-bun: #C97D3E;
+  --color-tape: #F5E6B8;
+  --color-cream: #FBF6E9;
+
+  --font-poster: 'Bungee', sans-serif;
+  --font-marker: 'Permanent Marker', cursive;
+  --font-body: 'Nunito', sans-serif;
+  
+  --spacing-116: 116px;
+}
+
+/* ==========================================================================
+   Base Reset & Typography
+   ========================================================================== */
+html, body {
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  width: 100%;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 12px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-paper);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-ink);
+  border: 3px solid var(--color-paper);
+  border-radius: 6px;
+}
+
+/* SVG Wobble Filter Helper Classes */
+.wobbly {
+  filter: url(#hand-drawn-wobble);
+}
+
+.wobbly-button {
+  filter: url(#hand-drawn-wobble-button);
+}
+
+/* Keyboard Navigation Focus States */
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 4px dashed var(--color-ketchup);
+  outline-offset: 4px;
+}
+
+/* ==========================================================================
+   Tactile & Physical Elements
+   ========================================================================== */
+.paper-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.04;
+  background-image: radial-gradient(var(--color-ink) 0.5px, transparent 0.5px),
+                    radial-gradient(var(--color-ink) 0.5px, var(--color-paper) 0.5px);
+  background-size: 4px 4px;
+  background-position: 0 0, 2px 2px;
+  mix-blend-mode: multiply;
+}
+
+/* Torn paper border generators using SVG masking or clip path */
+.torn-paper-card {
+  background-color: var(--color-cream);
+  border: 3px solid var(--color-ink);
+  box-shadow: 6px 6px 0px var(--color-ink);
+  border-radius: 4px;
+  position: relative;
+  transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.2s ease;
+}
+
+.washi-tape-strip {
+  background-color: rgba(245, 230, 184, 0.85);
+  border-left: 1.5px dashed rgba(36, 28, 21, 0.2);
+  border-right: 1.5px dashed rgba(36, 28, 21, 0.2);
+  height: 24px;
+  width: 100px;
+  pointer-events: none;
+  z-index: 20;
+  box-shadow: 0px 1px 3px rgba(36, 28, 21, 0.05);
+}
+
+/* Marquee Styles */
+.marquee-container {
+  display: flex;
+  overflow: hidden;
+  user-select: none;
+  background-color: var(--color-ink);
+  color: var(--color-cream);
+  padding: 12px 0;
+  border-top: 3px solid var(--color-ink);
+  border-bottom: 3px solid var(--color-ink);
+}
+
+.marquee-content {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-around;
+  min-width: 100%;
+  gap: 32px;
+  animation: scrollMarquee 25s linear infinite;
+}
+
+.marquee-container:hover .marquee-content {
+  animation-play-state: paused;
+}
+
+@keyframes scrollMarquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-100%);
+  }
+}
+
+/* Custom ScrollTrigger / Lenis smooth scroll styling */
+html.lenis, html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overflow: clip;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+.lenis.lenis-scrolling iframe {
+  pointer-events: none;
+}
+
+/* Global Transitions and Spacers */
+.scene-divider {
+  position: relative;
+  height: 60px;
+  width: 100%;
+  z-index: 10;
+  pointer-events: none;
+  margin-top: -30px;
+  margin-bottom: -30px;
+}
+
+/* Interactive Stack Builder Layer CSS animations */
+.stack-layer-anim {
+  transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s ease;
+}
+
+/* ==========================================================================
+   Micro-interactions & Hover Effects
+   ========================================================================== */
+nav a {
+  display: inline-block;
+  transition: color 0.3s ease, transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+nav a:hover {
+  color: var(--color-ketchup);
+  transform: translateY(-2px) scale(1.05);
+}
+
+.wobbly-button a, .wobbly-button button {
+  transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s ease, background-color 0.3s ease !important;
+}
+
+/* Card hover physics with spring-like feel */
+.reveal-card {
+  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease !important;
+}
+.reveal-card:hover {
+  box-shadow: 12px 12px 0px var(--color-ink) !important;
+}
+
+.review-sticky-note {
+  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease !important;
+}
+.review-sticky-note:hover {
+  box-shadow: 10px 10px 0px var(--color-ink) !important;
+}
+
+.about-sheet {
+  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease !important;
+}
+.about-sheet:hover {
+  transform: scale(1.03) rotate(-0.5deg) !important;
+  box-shadow: 12px 12px 0px var(--color-ink) !important;
+}
+
+/* Interactive cursor styling */
+.cursor-grab {
+  cursor: grab;
+}
+.cursor-grab:active {
+  cursor: grabbing;
+}
+

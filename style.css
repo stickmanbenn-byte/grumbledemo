@@ -1,0 +1,1926 @@
+@import url('https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:ital,wght@0,400;0,700;0,800;1,400&family=Permanent+Marker&display=swap');
+
+/* ==========================================================================
+   1. Design Tokens & Document Base Reset
+   ========================================================================== */
+:root {
+  --paper: #F2E6CF;
+  --paper-2: #EAD9B8;
+  --ink: #241C15;
+  --ketchup: #D64526;
+  --ketchup-2: #A6331A;
+  --mustard: #E8A93C;
+  --pickle: #6B8E4E;
+  --pickle-2: #4E6B37;
+  --bun: #C97D3E;
+  --tape: #F5E6B8;
+  --cream-white: #FBF6E9;
+  
+  --ink-border: 3.5px solid var(--ink);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--paper);
+}
+
+body {
+  font-family: 'Nunito', sans-serif;
+  color: var(--ink);
+  overflow-x: hidden;
+  position: relative;
+  background-color: var(--paper);
+}
+
+/* Tiled paper texture overlay (Multiply blend mode) */
+.paper-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image: url('assets/Gemini_Generated_Image_s2ap6ls2ap6ls2ap.png');
+  background-repeat: repeat;
+  background-size: 500px;
+  opacity: 0.18;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  z-index: 10000;
+}
+
+/* ==========================================================================
+   2. SVG Wobble Filter Helper Classes
+   ========================================================================== */
+.wobbly {
+  filter: url(#hand-drawn-wobble);
+}
+
+/* ==========================================================================
+   3. Poster Container Specifications
+   ========================================================================== */
+.scene {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  padding: 40px clamp(20px, 5vw, 80px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  border-bottom: var(--ink-border);
+}
+
+.scene-01 {
+  background-color: var(--paper);
+}
+
+.poster-canvas {
+  width: 100%;
+  max-width: 1440px;
+  min-height: calc(100vh - 120px);
+  display: grid;
+  grid-template-columns: 55fr 45fr;
+  gap: 60px;
+  align-items: center;
+  position: relative;
+  margin-top: 60px;
+}
+
+/* Sticker placement container */
+.sticker-wrapper {
+  position: absolute;
+  display: inline-block;
+}
+
+/* ==========================================================================
+   4. Navbar Design (Lightweight & Off-Grid)
+   ========================================================================== */
+.navbar-wrapper {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  position: absolute;
+  top: 25px;
+  left: 0;
+  right: 0;
+  padding: 0 clamp(20px, 5vw, 80px);
+  z-index: 1000;
+}
+
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 10px 0;
+}
+
+.brand-logo-wrapper {
+  text-decoration: none;
+}
+
+/* Hand-drawn red badge logo */
+.brand-logo {
+  font-family: 'Bungee', sans-serif;
+  font-size: clamp(1.8rem, 2.5vw, 2.6rem);
+  color: var(--cream-white);
+  background-color: var(--ketchup);
+  padding: 6px 24px;
+  border: var(--ink-border);
+  border-radius: 12px 28px 16px 24px;
+  box-shadow: 5px 5px 0px var(--ink);
+  transform: rotate(-3deg);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.brand-logo:hover {
+  transform: rotate(-1deg) scale(1.05);
+  box-shadow: 7px 7px 0px var(--ink);
+}
+
+/* Simple text-only links in Nav */
+.nav-links {
+  display: flex;
+  gap: clamp(20px, 3vw, 45px);
+  align-items: center;
+}
+
+.nav-link {
+  font-family: 'Nunito', sans-serif;
+  font-size: clamp(1rem, 1.3vw, 1.25rem);
+  font-weight: 800;
+  text-decoration: none;
+  color: var(--ink);
+  position: relative;
+  padding: 4px 0;
+}
+
+/* Draw underline animation from left-to-right */
+.nav-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 3.5px;
+  background-color: var(--ink);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.nav-link:hover::after {
+  transform: scaleX(1);
+}
+
+/* ==========================================================================
+   5. Scene 01 Left Column (Typography & CTAs)
+   ========================================================================== */
+.hero-left-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  position: relative;
+  z-index: 10;
+}
+
+/* Irregular paper-cut WARNING tag */
+.warning-badge-wrap {
+  position: relative;
+  margin-bottom: 24px;
+  transform: rotate(-4deg);
+  z-index: 15;
+}
+
+.warning-badge {
+  font-family: 'Permanent Marker', sans-serif;
+  font-size: clamp(1rem, 1.2vw, 1.35rem);
+  color: var(--cream-white);
+  background-color: var(--ketchup);
+  padding: 8px 22px;
+  border: var(--ink-border);
+  clip-path: polygon(3% 8%, 97% 2%, 95% 92%, 4% 96%);
+}
+
+/* Single main Bungee title row styling (Mixed ink/ketchup coloring) */
+.hero-headline {
+  font-family: 'Bungee', sans-serif;
+  font-size: clamp(3.5rem, 5.8vw, 6.5rem);
+  line-height: 0.92;
+  margin-bottom: 0px;
+}
+
+.headline-line {
+  display: block;
+}
+
+.line-1 {
+  color: var(--ink);
+}
+
+.line-2 {
+  color: var(--ketchup);
+}
+
+/* Clean tagline with top margin space */
+.hero-tagline {
+  font-family: 'Nunito', sans-serif;
+  font-size: clamp(1.2rem, 1.6vw, 1.6rem);
+  font-style: italic;
+  font-weight: 700;
+  color: var(--ink);
+  opacity: 0.75;
+  margin-top: 32px; /* Fixed spacing >=24px from header */
+  margin-bottom: 45px;
+  line-height: 1.3;
+}
+
+/* CTA Container with physical tape overlays */
+.hero-cta-container {
+  display: flex;
+  gap: 30px;
+  position: relative;
+}
+
+.menu-btn-wrap {
+  transform: rotate(-2deg);
+}
+
+.order-btn-wrap {
+  transform: rotate(2deg);
+}
+
+/* Custom button styles with offset flat shadow */
+.hero-btn {
+  display: inline-block;
+  font-family: 'Nunito', sans-serif;
+  font-size: clamp(1.1rem, 1.4vw, 1.4rem);
+  font-weight: 800;
+  text-decoration: none;
+  padding: 14px 38px;
+  border: var(--ink-border);
+  box-shadow: 6px 6px 0px var(--ink);
+  transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.2s ease;
+}
+
+.btn-mustard {
+  color: var(--ink);
+  background-color: var(--mustard);
+  border-radius: 14px 28px 12px 24px;
+}
+
+.btn-ketchup {
+  color: var(--cream-white);
+  background-color: var(--ketchup);
+  border-radius: 24px 12px 28px 14px;
+}
+
+.hero-btn:hover {
+  transform: translateY(-3px) rotate(0deg);
+  box-shadow: 8px 8px 0px var(--ink);
+}
+
+/* ==========================================================================
+   6. Washi Tape Elements
+   ========================================================================== */
+.washi-tape {
+  background-color: rgba(245, 230, 184, 0.8);
+  border-left: 1px dashed rgba(36, 28, 21, 0.15);
+  border-right: 1px dashed rgba(36, 28, 21, 0.15);
+  height: 24px;
+  width: 90px;
+  z-index: 20;
+  pointer-events: none;
+}
+
+/* Tape over warning badge */
+.tape-1 {
+  top: -24px;
+  left: 20px;
+  transform: rotate(-10deg);
+}
+
+/* Tape over Menu Button */
+.tape-2 {
+  bottom: 45px;
+  left: -20px;
+  transform: rotate(15deg);
+  width: 70px;
+}
+
+/* Tape on top of Polaroid Frame */
+.tape-photo-top {
+  top: -18px;
+  left: 38%;
+  width: 100px;
+  height: 28px;
+  transform: rotate(-3deg);
+  background-color: rgba(245, 230, 184, 0.85);
+  box-shadow: 1px 1px 3px rgba(36,28,21,0.05);
+}
+
+/* ==========================================================================
+   7. Scene 01 Right Column (Single Custom Polaroid Composition)
+   ========================================================================== */
+.hero-right-col {
+  position: relative;
+  width: 100%;
+  height: 600px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Custom Polaroid-style photo frame for the Burger */
+.burger-polaroid-frame {
+  background-color: var(--cream-white);
+  padding: 16px 16px 45px 16px;
+  border: var(--ink-border);
+  box-shadow: 14px 14px 0px var(--ink);
+  transform: rotate(4deg);
+  width: 100%;
+  max-width: 440px;
+  position: relative;
+  z-index: 5;
+  transition: transform 0.3s ease;
+}
+
+.burger-photo {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border: 3px solid var(--ink);
+  background-color: var(--paper-2);
+}
+
+.polaroid-caption {
+  font-family: 'Permanent Marker', cursive;
+  font-size: clamp(1.4rem, 1.8vw, 1.8rem);
+  color: var(--ink);
+  text-align: center;
+  margin-top: 18px;
+  letter-spacing: 0.05em;
+}
+
+/* ==========================================================================
+   8. Supporting Stickers (Densely Placed with Breathing Room)
+   ========================================================================== */
+
+/* Waving green mascot sticker (peeking from lower left of frame) */
+.mascot-wrap {
+  bottom: 5%;
+  left: -5%;
+  width: clamp(120px, 12vw, 160px);
+  z-index: 6;
+  transform: rotate(-8deg);
+}
+
+.sticker-img-mascot {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(4px 4px 0px var(--ink));
+}
+
+/* Organic single pickle slice */
+.pickle-sticker-wrap {
+  top: 5%;
+  right: 5%;
+  width: clamp(80px, 8vw, 110px);
+  z-index: 2;
+  transform: rotate(15deg);
+}
+
+.sticker-img-pickle {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(5px 5px 0px var(--ink));
+}
+
+/* Single french fry sticker */
+.fry-sticker-wrap {
+  bottom: 3%;
+  right: -2%;
+  width: clamp(85px, 9vw, 120px);
+  z-index: 4;
+  transform: rotate(-18deg);
+}
+
+.sticker-img-fry {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(4px 4px 0px var(--ink));
+}
+
+/* Hand-drawn Yum text sticker and red curved arrow pointing to burger */
+.yum-arrow-wrap {
+  top: 8%;
+  left: -8%;
+  width: clamp(110px, 10vw, 140px);
+  z-index: 6;
+  transform: rotate(-6deg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.yum-text {
+  font-family: 'Permanent Marker', cursive;
+  font-size: clamp(1.4rem, 1.8vw, 1.9rem);
+  color: var(--ketchup);
+  margin-bottom: -10px;
+  transform: rotate(-5deg);
+  letter-spacing: 0.1em;
+}
+
+.sticker-img-arrow {
+  width: 75%;
+  height: auto;
+  transform: scaleY(-1) rotate(145deg);
+  filter: drop-shadow(3px 3px 0px var(--ink));
+}
+
+/* ==========================================================================
+   9. Motion & Keyframe Animations (Respecting Prefers Reduced Motion)
+   ========================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+  
+  /* Headline entrance animation */
+  .headline-line {
+    opacity: 0;
+    transform: translateY(30px);
+    animation: slideUpFade 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+  }
+  
+  .line-1 {
+    animation-delay: 0.1s;
+  }
+  
+  .line-2 {
+    animation-delay: 0.2s;
+  }
+  
+  /* Tagline slide up delay */
+  .hero-tagline {
+    opacity: 0;
+    transform: translateY(20px);
+    animation: slideUpFade 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+    animation-delay: 0.35s;
+  }
+  
+  /* CTA buttons pop in staggered with overshoot */
+  .btn-wrapper {
+    opacity: 0;
+    transform: scale(0.6) rotate(-5deg);
+    animation: popInOvershoot 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  }
+  
+  .menu-btn-wrap {
+    animation-delay: 0.5s;
+  }
+  
+  .order-btn-wrap {
+    animation-delay: 0.6s;
+  }
+  
+  /* Washi tape strips fade in last */
+  .washi-tape {
+    opacity: 0;
+    animation: fadeIn 0.4s ease-out forwards;
+    animation-delay: 0.8s;
+  }
+  
+  /* Gentle floating animation for the burger polaroid frame */
+  .animate-float {
+    animation: idleFloat 5s ease-in-out infinite;
+  }
+}
+
+/* Keyframe Definitions */
+@keyframes slideUpFade {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes popInOvershoot {
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(var(--rot-val, inherit));
+  }
+}
+
+.menu-btn-wrap {
+  --rot-val: -2deg;
+}
+
+.order-btn-wrap {
+  --rot-val: 2deg;
+}
+
+@keyframes fadeIn {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes idleFloat {
+  0% {
+    transform: rotate(4deg) translateY(0px);
+  }
+  50% {
+    transform: rotate(3deg) translateY(-8px);
+  }
+  100% {
+    transform: rotate(4deg) translateY(0px);
+  }
+}
+
+/* ==========================================================================
+   9.5. Scene 02: Hey, We're Grumble! (About Collage)
+   ========================================================================== */
+.scene-02 {
+  background-color: var(--paper);
+  position: relative;
+  z-index: 9;
+  padding-top: 100px;
+  padding-bottom: 120px;
+  border-bottom: var(--ink-border);
+}
+
+.mustard-paint-stroke {
+  position: absolute;
+  top: 15%;
+  left: 20%;
+  width: clamp(500px, 50vw, 750px);
+  opacity: 0.28;
+  z-index: 1;
+  pointer-events: none;
+  transform: rotate(-5deg);
+}
+
+.paint-stroke-img {
+  width: 100%;
+  height: auto;
+}
+
+.about-collage-container {
+  display: grid;
+  grid-template-columns: 55fr 45fr;
+  gap: 60px;
+  width: 100%;
+  max-width: 1200px;
+  align-items: center;
+  position: relative;
+  z-index: 5;
+}
+
+/* Story Notebook Sheet */
+.about-sheet {
+  background-color: var(--cream-white);
+  border: var(--ink-border);
+  box-shadow: 8px 8px 0px var(--ink);
+  padding: 45px 35px 35px 35px;
+  border-radius: 12px 28px 16px 24px;
+  transform: rotate(-1.5deg);
+  position: relative;
+  z-index: 5;
+}
+
+.sheet-tape {
+  top: -15px;
+  left: 38%;
+  width: 95px;
+  height: 25px;
+  background-color: rgba(245, 230, 184, 0.95);
+  border-left: 1px dashed rgba(36,28,21,0.15);
+  border-right: 1px dashed rgba(36,28,21,0.15);
+  transform: rotate(4deg);
+}
+
+.about-title {
+  font-family: 'Bungee', sans-serif;
+  font-size: clamp(2rem, 3.2vw, 3.2rem);
+  color: var(--ink);
+  margin-bottom: 25px;
+  line-height: 1.1;
+}
+
+.about-section-content {
+  margin-bottom: 24px;
+}
+
+.about-section-content:last-of-type {
+  margin-bottom: 0;
+}
+
+.about-bubble-title {
+  font-family: 'Bungee', sans-serif;
+  font-size: 1.25rem;
+  color: var(--ketchup);
+  margin-bottom: 6px;
+}
+
+.about-text {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 700;
+  font-size: clamp(1.05rem, 1.2vw, 1.25rem);
+  color: var(--ink);
+  opacity: 0.9;
+  line-height: 1.5;
+}
+
+.sheet-star {
+  bottom: -20px;
+  right: 10%;
+  width: 50px;
+  transform: rotate(15deg);
+}
+
+/* Right Collage */
+.about-right-collage {
+  position: relative;
+  width: 100%;
+  height: 520px;
+}
+
+/* Founder's Polaroid */
+.about-card-founder {
+  background-color: var(--cream-white);
+  border: var(--ink-border);
+  box-shadow: 6px 6px 0px var(--ink);
+  padding: 25px;
+  width: 290px;
+  border-radius: 16px 8px 24px 12px;
+  transform: rotate(4.5deg);
+  position: absolute;
+  top: 40px;
+  left: 20px;
+  z-index: 4;
+  transition: transform 0.25s ease;
+}
+
+.about-card-founder:hover {
+  transform: rotate(2deg) scale(1.03);
+}
+
+.founder-tape {
+  position: absolute;
+  top: -12px;
+  left: 35%;
+  width: 75px;
+  height: 20px;
+  background-color: rgba(245, 230, 184, 0.9);
+  border-left: 1px dashed rgba(36,28,21,0.15);
+  border-right: 1px dashed rgba(36,28,21,0.15);
+  transform: rotate(-6deg);
+}
+
+.founder-title {
+  font-family: 'Permanent Marker', sans-serif;
+  font-size: 1.4rem;
+  color: var(--ink);
+  margin-bottom: 12px;
+  letter-spacing: 0.05em;
+}
+
+.founder-text {
+  font-family: 'Nunito', sans-serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--ink);
+  line-height: 1.4;
+  margin-bottom: 15px;
+}
+
+.founder-sig {
+  font-family: 'Permanent Marker', sans-serif;
+  font-size: 1.15rem;
+  color: var(--ketchup);
+  text-align: right;
+}
+
+/* Mascot Breakout Sticker */
+.about-mascot-breakout {
+  position: absolute;
+  bottom: -40px; /* Overlaps into Scene 03 */
+  right: 10px;
+  width: 250px;
+  z-index: 12; /* Sits on top of the section border! */
+  transform: rotate(-5deg);
+}
+
+.mascot-breakout-img {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(6px 6px 0px var(--ink));
+}
+
+.speech-bubble {
+  top: -25px;
+  left: -20px;
+  background-color: var(--mustard);
+  border: 2.5px solid var(--ink);
+  padding: 6px 14px;
+  border-radius: 12px 12px 12px 0px;
+  box-shadow: 3.5px 3.5px 0px var(--ink);
+  transform: rotate(-8deg);
+}
+
+.speech-text {
+  font-family: 'Permanent Marker', sans-serif;
+  font-size: 1.05rem;
+  color: var(--ink);
+  letter-spacing: 0.05em;
+}
+
+/* Scattered doodles */
+.about-arrow-1 {
+  bottom: 8%;
+  left: 8%;
+  width: 80px;
+  transform: rotate(-30deg);
+  z-index: 6;
+}
+
+.sticker-arrow-img {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(2px 2px 0px var(--ink));
+}
+
+/* ==========================================================================
+   10. Scene 03: Signature Items (The Collision Menu)
+   ========================================================================== */
+.scene-03 {
+  background-color: var(--paper-2);
+  position: relative;
+  z-index: 10;
+  padding-top: 100px;
+  padding-bottom: 120px;
+}
+
+.menu-title-wrap {
+  position: relative;
+  margin-bottom: 80px;
+  text-align: center;
+}
+
+.menu-title {
+  font-family: 'Bungee', sans-serif;
+  font-size: clamp(2.5rem, 5vw, 4.5rem);
+  color: var(--ink);
+  transform: rotate(-2deg);
+  display: inline-block;
+}
+
+.badge-circular-menu {
+  top: -65px;
+  left: -90px;
+  width: 95px;
+  transform: rotate(-12deg);
+  z-index: 2;
+}
+
+.menu-badge-img {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(3px 3px 0px var(--ink));
+}
+
+.doodle-note {
+  position: absolute;
+  bottom: -30px;
+  right: 15%;
+  font-family: 'Permanent Marker', sans-serif;
+  font-size: clamp(1.2rem, 1.8vw, 1.8rem);
+  color: var(--ketchup);
+  transform: rotate(6deg);
+  letter-spacing: 0.05em;
+}
+
+/* Collision Flex container with overlaps */
+.menu-collision-container {
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  width: 100%;
+  max-width: 1200px;
+  margin-top: 40px;
+  position: relative;
+  z-index: 5;
+}
+
+.menu-card {
+  background-color: var(--cream-white);
+  border: var(--ink-border);
+  box-shadow: 8px 8px 0px var(--ink);
+  padding: 35px 24px 28px 24px;
+  width: 350px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  position: relative;
+  transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s ease, z-index 0.1s ease;
+}
+
+.card-left {
+  transform: rotate(-3.5deg);
+  border-radius: 24px 12px 28px 16px;
+  z-index: 3;
+}
+
+.card-middle {
+  transform: rotate(2deg);
+  border-radius: 14px 28px 16px 24px;
+  margin: 0 -25px; /* Overlap collision */
+  z-index: 4; /* Sits on top of left/right */
+}
+
+.card-right {
+  transform: rotate(-4deg);
+  border-radius: 28px 16px 24px 12px;
+  z-index: 3;
+}
+
+/* Interactive Hover pop-out */
+.menu-card:hover {
+  transform: scale(1.06) translateY(-8px) rotate(0deg);
+  box-shadow: 14px 14px 0px var(--ink);
+  z-index: 20; /* Pulls card to front on hover */
+}
+
+/* Card badges */
+.card-badge {
+  position: absolute;
+  top: -18px;
+  left: 20px;
+  font-family: 'Bungee', sans-serif;
+  font-size: 0.95rem;
+  padding: 4px 14px;
+  border: 2.5px solid var(--ink);
+  box-shadow: 3px 3px 0px var(--ink);
+  border-radius: 6px;
+}
+
+.badge-best-seller {
+  background-color: var(--mustard);
+  color: var(--ink);
+  transform: rotate(-5deg);
+}
+
+.badge-must-try {
+  background-color: var(--ketchup);
+  color: var(--cream-white);
+  transform: rotate(4deg);
+}
+
+.badge-new {
+  background-color: var(--pickle);
+  color: var(--cream-white);
+  transform: rotate(-6deg);
+}
+
+/* Image wrapper */
+.menu-item-img-wrap {
+  width: 100%;
+  height: 190px;
+  background-color: var(--paper);
+  border: var(--ink-border);
+  border-radius: 12px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 20px;
+  overflow: hidden;
+  position: relative;
+}
+
+.menu-item-img {
+  width: 85%;
+  height: 85%;
+  object-fit: contain;
+  filter: drop-shadow(4px 4px 0px rgba(0,0,0,0.05));
+  transition: transform 0.3s ease;
+}
+
+.menu-card:hover .menu-item-img {
+  transform: scale(1.1) rotate(-2deg);
+}
+
+.menu-item-title {
+  font-family: 'Bungee', sans-serif;
+  font-size: 1.5rem;
+  color: var(--ink);
+  margin-bottom: 12px;
+}
+
+.menu-item-desc {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--ink);
+  opacity: 0.85;
+  line-height: 1.45;
+  margin-bottom: 30px;
+  flex-grow: 1; /* Pushes footer to bottom */
+}
+
+.menu-item-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  margin-top: auto;
+}
+
+.menu-item-price {
+  font-family: 'Bungee', sans-serif;
+  font-size: 1.6rem;
+  color: var(--ketchup);
+}
+
+.menu-card-btn {
+  font-family: 'Bungee', sans-serif;
+  font-size: 1.05rem;
+  text-decoration: none;
+  color: var(--ink);
+  background-color: var(--mustard);
+  padding: 8px 20px;
+  border: 2.5px solid var(--ink);
+  border-radius: 8px;
+  box-shadow: 4px 4px 0px var(--ink);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.menu-card-btn:hover {
+  transform: scale(1.05) rotate(-2deg);
+  box-shadow: 2px 2px 0px var(--ink);
+}
+
+/* Sticker decorations on cards */
+.card-star-1 {
+  top: -15px;
+  right: -15px;
+  width: 45px;
+}
+
+.sticker-star {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(2px 2px 0px var(--ink));
+}
+
+.card-tape {
+  top: -14px;
+  left: 38%;
+  width: 80px;
+  height: 22px;
+  background-color: rgba(245, 230, 184, 0.9);
+  border-left: 1px dashed rgba(36,28,21,0.15);
+  border-right: 1px dashed rgba(36,28,21,0.15);
+  transform: rotate(-3deg);
+  pointer-events: none;
+}
+
+.card-smiley {
+  bottom: -15px;
+  left: -15px;
+  width: 48px;
+}
+
+.sticker-smiley {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(2px 2px 0px var(--ink));
+}
+
+/* Background organic blobs */
+.bg-blob-left {
+  left: -8%;
+  bottom: 5%;
+  width: 280px;
+  opacity: 0.12;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.bg-blob-right {
+  right: -5%;
+  top: 5%;
+  width: 240px;
+  opacity: 0.12;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.bg-blob-img {
+  width: 100%;
+  height: auto;
+}
+
+/* ==========================================================================
+   11. Scene 04: Stack Your Own (Build Your Burger)
+   ========================================================================== */
+.scene-04 {
+  background-color: var(--paper);
+  /* Comic book style halftone dot background */
+  background-image: radial-gradient(var(--paper-2) 15%, transparent 16%);
+  background-size: 24px 24px;
+  position: relative;
+  z-index: 10;
+  padding-top: 100px;
+  padding-bottom: 120px;
+  border-bottom: var(--ink-border);
+}
+
+.stack-builder-container {
+  display: grid;
+  grid-template-columns: 45fr 55fr;
+  gap: 80px;
+  width: 100%;
+  max-width: 1200px;
+  align-items: center;
+  position: relative;
+  z-index: 5;
+}
+
+/* Vertical Stack Card Frame */
+.burger-stack-frame {
+  background-color: var(--cream-white);
+  border: var(--ink-border);
+  box-shadow: 10px 10px 0px var(--ink);
+  padding: 40px 30px;
+  border-radius: 16px;
+  text-align: center;
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.stack-frame-title {
+  font-family: 'Bungee', sans-serif;
+  font-size: 1.4rem;
+  color: var(--cream-white);
+  background-color: var(--ketchup);
+  padding: 6px 20px;
+  border: 2.5px solid var(--ink);
+  border-radius: 6px;
+  box-shadow: 3px 3px 0px var(--ink);
+  transform: rotate(-2deg);
+  display: inline-block;
+  margin-bottom: 40px;
+}
+
+/* Stacking layers */
+.burger-stack-layers {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: -15px; /* Overlap layers vertically */
+  width: 100%;
+}
+
+.stack-layer {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 250px;
+  height: 80px;
+  cursor: pointer;
+  z-index: 3;
+  margin-top: -15px; /* Pull layers together like a real burger */
+}
+
+.stack-layer:first-of-type {
+  margin-top: 0;
+}
+
+.layer-img {
+  height: 100%;
+  width: auto;
+  object-fit: contain;
+  filter: drop-shadow(4px 4px 0px rgba(0,0,0,0.05));
+  transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* Hover effects for individual layers */
+.stack-layer:hover {
+  z-index: 15;
+}
+
+.stack-layer:hover .layer-img {
+  transform: scale(1.22) translateY(-6px);
+}
+
+/* Pop-out handwritten labels on hover */
+.layer-tag {
+  position: absolute;
+  font-family: 'Permanent Marker', sans-serif;
+  font-size: 0.95rem;
+  padding: 4px 10px;
+  border: 2px solid var(--ink);
+  background-color: var(--cream-white);
+  border-radius: 6px;
+  box-shadow: 2.5px 2.5px 0px var(--ink);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: 20;
+  transition: opacity 0.2s ease, visibility 0.2s ease, transform 0.2s ease;
+}
+
+.stack-layer:hover .layer-tag {
+  opacity: 1;
+  visibility: visible;
+}
+
+.tag-top {
+  top: 0px;
+  right: -55px;
+  transform: rotate(8deg);
+  background-color: var(--mustard);
+}
+
+.tag-tomato {
+  top: 15px;
+  left: -55px;
+  transform: rotate(-6deg);
+  background-color: var(--ketchup);
+  color: var(--cream-white);
+}
+
+.tag-cheese {
+  top: 10px;
+  right: -45px;
+  transform: rotate(10deg);
+  background-color: var(--mustard);
+  color: var(--ink);
+}
+
+.tag-patty {
+  top: 15px;
+  left: -65px;
+  transform: rotate(-8deg);
+  background-color: var(--ketchup-2);
+  color: var(--cream-white);
+}
+
+.tag-lettuce {
+  top: 10px;
+  right: -55px;
+  transform: rotate(5deg);
+  background-color: var(--pickle);
+  color: var(--cream-white);
+}
+
+.tag-bottom {
+  bottom: 0px;
+  left: -45px;
+  transform: rotate(-5deg);
+  background-color: var(--bun);
+  color: var(--cream-white);
+}
+
+/* Right side content */
+.stack-right-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  position: relative;
+  z-index: 5;
+}
+
+.stack-title {
+  font-family: 'Bungee', sans-serif;
+  font-size: clamp(2.5rem, 4.5vw, 4.2rem);
+  color: var(--ink);
+  transform: rotate(-1.5deg);
+  margin-bottom: 24px;
+  line-height: 1.1;
+}
+
+.stack-desc {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 700;
+  font-size: clamp(1.1rem, 1.35vw, 1.4rem);
+  color: var(--ink);
+  opacity: 0.9;
+  line-height: 1.5;
+  margin-bottom: 40px;
+  max-width: 600px;
+}
+
+.stack-callout-card {
+  background-color: var(--cream-white);
+  border: var(--ink-border);
+  box-shadow: 6px 6px 0px var(--ink);
+  padding: 28px 24px;
+  border-radius: 12px 24px 14px 28px;
+  transform: rotate(1deg);
+  max-width: 480px;
+}
+
+.callout-heading {
+  font-family: 'Bungee', sans-serif;
+  font-size: 1.25rem;
+  color: var(--ketchup);
+  margin-bottom: 8px;
+}
+
+.callout-text {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--ink);
+  opacity: 0.85;
+  line-height: 1.45;
+}
+
+/* Arrow sticker pointing to the stack */
+.stack-arrow {
+  top: -60px;
+  right: 50px;
+  width: 90px;
+  transform: rotate(-140deg) scaleX(-1);
+}
+
+.stack-arrow-img {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(3px 3px 0px var(--ink));
+}
+
+/* Background decorations */
+.bg-mustard-stroke {
+  right: -5%;
+  bottom: 5%;
+  width: 320px;
+  opacity: 0.12;
+  z-index: 1;
+  pointer-events: none;
+  transform: rotate(15deg);
+}
+
+.bg-mustard-img {
+  width: 100%;
+  height: auto;
+}
+
+/* ==========================================================================
+   12. Scene 05: Why People Love Us & The Grumble Reviews
+   ========================================================================== */
+.scene-05 {
+  background-color: var(--paper-2);
+  position: relative;
+  z-index: 9;
+  padding-top: 100px;
+  padding-bottom: 120px;
+  border-bottom: var(--ink-border);
+}
+
+.reviews-container {
+  display: grid;
+  grid-template-columns: 45fr 55fr;
+  gap: 60px;
+  width: 100%;
+  max-width: 1200px;
+  align-items: center;
+  position: relative;
+  z-index: 5;
+}
+
+.reviews-left-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  position: relative;
+  z-index: 5;
+}
+
+.reviews-title {
+  font-family: 'Bungee', sans-serif;
+  font-size: clamp(2.2rem, 3.8vw, 3.8rem);
+  color: var(--ink);
+  transform: rotate(-2deg);
+  margin-bottom: 45px;
+  line-height: 1.1;
+}
+
+/* Feature Claim Cards */
+.claim-card {
+  background-color: var(--cream-white);
+  border: var(--ink-border);
+  box-shadow: 8px 8px 0px var(--ink);
+  padding: 30px 28px;
+  width: 100%;
+  max-width: 380px;
+  margin-bottom: 35px;
+  transition: transform 0.25s ease;
+}
+
+.claim-card:hover {
+  transform: translateY(-5px) scale(1.02);
+}
+
+.card-claim-1 {
+  transform: rotate(1.5deg);
+  border-radius: 16px 28px 12px 24px;
+}
+
+.card-claim-2 {
+  transform: rotate(-2.5deg);
+  border-radius: 24px 14px 28px 16px;
+  margin-left: 45px;
+}
+
+.claim-title {
+  font-family: 'Bungee', sans-serif;
+  font-size: 1.35rem;
+  color: var(--ketchup);
+  margin-bottom: 10px;
+}
+
+.claim-text {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--ink);
+  opacity: 0.85;
+  line-height: 1.45;
+}
+
+/* Speech Bubble Reviews */
+.reviews-right-col {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 50px;
+  width: 100%;
+  min-height: 480px;
+  justify-content: center;
+}
+
+.review-bubble {
+  background-color: var(--cream-white);
+  border: var(--ink-border);
+  box-shadow: 8px 8px 0px var(--ink);
+  padding: 28px 32px;
+  width: 100%;
+  max-width: 440px;
+  position: relative;
+  z-index: 5;
+  transition: transform 0.25s ease;
+}
+
+.review-bubble:hover {
+  transform: scale(1.03);
+}
+
+/* Bubble pointers */
+.bubble-1 {
+  transform: rotate(-1.5deg);
+  align-self: flex-start;
+  border-radius: 24px 24px 24px 0px;
+}
+
+.bubble-1::after {
+  content: '';
+  position: absolute;
+  bottom: -22px;
+  left: 20px;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 22px 22px 0 0;
+  border-color: var(--ink) transparent transparent transparent;
+}
+
+.bubble-1::before {
+  content: '';
+  position: absolute;
+  bottom: -15px;
+  left: 23px;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 15px 15px 0 0;
+  border-color: var(--cream-white) transparent transparent transparent;
+  z-index: 2;
+}
+
+.bubble-2 {
+  transform: rotate(2deg);
+  align-self: flex-end;
+  border-radius: 24px 24px 0px 24px;
+}
+
+.bubble-2::after {
+  content: '';
+  position: absolute;
+  bottom: -22px;
+  right: 20px;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 22px 0 0 22px;
+  border-color: var(--ink) transparent transparent transparent;
+}
+
+.bubble-2::before {
+  content: '';
+  position: absolute;
+  bottom: -15px;
+  right: 23px;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 15px 0 0 15px;
+  border-color: var(--cream-white) transparent transparent transparent;
+  z-index: 2;
+}
+
+.review-quote {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 700;
+  font-style: italic;
+  font-size: 1.1rem;
+  color: var(--ink);
+  line-height: 1.5;
+  margin-bottom: 12px;
+}
+
+.review-author {
+  font-family: 'Permanent Marker', sans-serif;
+  font-size: 1.15rem;
+  color: var(--ketchup);
+}
+
+/* Review stickers */
+.rating-wrap {
+  top: -24px;
+  right: 20px;
+  width: 65px;
+  transform: rotate(6deg);
+}
+
+.rating-badge-img {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(2px 2px 0px var(--ink));
+}
+
+.review-smiley {
+  bottom: 12px;
+  right: -25px;
+  width: 55px;
+  transform: rotate(-10deg);
+}
+
+.sticker-smiley-img {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(2px 2px 0px var(--ink));
+}
+
+/* Waving Mascot Backdrop */
+.reviews-bg-mascot {
+  position: absolute;
+  right: 15px;
+  top: 10%;
+  width: 250px;
+  opacity: 0.18;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.reviews-mascot-img {
+  width: 100%;
+  height: auto;
+}
+
+/* ==========================================================================
+   13. Scene 06: Visit Us & The Road Out
+   ========================================================================== */
+.scene-06 {
+  background-color: var(--paper);
+  position: relative;
+  z-index: 10;
+  padding-top: 100px;
+  padding-bottom: 120px;
+  border-bottom: var(--ink-border);
+}
+
+.visit-container {
+  display: grid;
+  grid-template-columns: 55fr 45fr;
+  gap: 60px;
+  width: 100%;
+  max-width: 1200px;
+  align-items: center;
+  position: relative;
+  z-index: 5;
+}
+
+.visit-left-col {
+  display: flex;
+  justify-content: center;
+  position: relative;
+}
+
+/* Map Card Wrapper */
+.map-card-wrapper {
+  background-color: var(--cream-white);
+  border: var(--ink-border);
+  box-shadow: 12px 12px 0px var(--ink);
+  padding: 16px 16px 24px 16px;
+  border-radius: 16px;
+  width: 100%;
+  max-width: 500px;
+  position: relative;
+  z-index: 5;
+  transform: rotate(-1.5deg);
+  transition: transform 0.3s ease;
+}
+
+.map-card-wrapper:hover {
+  transform: rotate(0deg) scale(1.015);
+}
+
+.map-container-frame {
+  border: 3px solid var(--ink);
+  border-radius: 8px;
+  overflow: hidden;
+  width: 100%;
+  height: 350px;
+  background-color: var(--paper-2);
+}
+
+.map-iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  /* Retro cream-black style map coloring using CSS filters */
+  filter: grayscale(1) contrast(1.15) sepia(0.2) brightness(0.96) mix-blend-mode(multiply);
+}
+
+.map-tape-top {
+  top: -14px;
+  left: 40%;
+  width: 90px;
+  height: 22px;
+  background-color: rgba(245, 230, 184, 0.95);
+  border-left: 1px dashed rgba(36,28,21,0.15);
+  border-right: 1px dashed rgba(36,28,21,0.15);
+  transform: rotate(-4deg);
+}
+
+.map-pointer-arrow {
+  top: -30px;
+  right: -35px;
+  width: 85px;
+  transform: rotate(135deg) scaleX(-1);
+  z-index: 6;
+  pointer-events: none;
+}
+
+.map-arrow-img {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(3px 3px 0px var(--ink));
+}
+
+.map-pin-badge {
+  bottom: -20px;
+  left: -25px;
+  width: 70px;
+  transform: rotate(-15deg);
+  z-index: 6;
+}
+
+.map-pin-img {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(3.5px 3.5px 0px var(--ink));
+}
+
+/* Right Column Hours & Delivery */
+.visit-right-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  position: relative;
+  z-index: 5;
+}
+
+.visit-title {
+  font-family: 'Bungee', sans-serif;
+  font-size: clamp(2.3rem, 4.5vw, 4rem);
+  color: var(--ink);
+  transform: rotate(2deg);
+  margin-bottom: 40px;
+  line-height: 1.1;
+}
+
+.visit-hours-sheet {
+  background-color: var(--cream-white);
+  border: var(--ink-border);
+  box-shadow: 6px 6px 0px var(--ink);
+  padding: 32px 30px;
+  border-radius: 8px 24px 12px 16px;
+  width: 100%;
+  max-width: 380px;
+  margin-bottom: 35px;
+  transform: rotate(-1.5deg);
+  position: relative;
+}
+
+.hours-tape {
+  position: absolute;
+  top: -10px;
+  left: 35%;
+  width: 80px;
+  height: 20px;
+  background-color: rgba(245, 230, 184, 0.9);
+  border-left: 1px dashed rgba(36,28,21,0.15);
+  border-right: 1px dashed rgba(36,28,21,0.15);
+  transform: rotate(4deg);
+}
+
+.hours-title {
+  font-family: 'Bungee', sans-serif;
+  font-size: 1.25rem;
+  color: var(--ketchup);
+  margin-bottom: 15px;
+}
+
+.hours-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.hours-list li {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 700;
+  font-size: 1.05rem;
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  border-bottom: 1.5px dashed rgba(36,28,21,0.12);
+  padding-bottom: 6px;
+}
+
+.hours-list li:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.day {
+  color: var(--ink);
+}
+
+.time {
+  color: var(--ketchup-2);
+  font-weight: 800;
+}
+
+/* Delivery Card */
+.delivery-card {
+  background-color: var(--cream-white);
+  border: var(--ink-border);
+  box-shadow: 8px 8px 0px var(--ink);
+  padding: 28px;
+  border-radius: 16px 12px 24px 14px;
+  width: 100%;
+  max-width: 380px;
+  transform: rotate(2deg);
+  position: relative;
+}
+
+.delivery-title {
+  font-family: 'Bungee', sans-serif;
+  font-size: 1.25rem;
+  color: var(--pickle-2);
+  margin-bottom: 8px;
+}
+
+.delivery-text {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--ink);
+  opacity: 0.85;
+  line-height: 1.45;
+  margin-bottom: 22px;
+}
+
+.btn-delivery {
+  display: inline-block;
+  font-family: 'Bungee', sans-serif;
+  font-size: 1rem;
+  text-decoration: none;
+  color: var(--cream-white);
+  background-color: var(--ketchup);
+  padding: 10px 24px;
+  border: 2.5px solid var(--ink);
+  border-radius: 8px;
+  box-shadow: 4px 4px 0px var(--ink);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn-delivery:hover {
+  transform: scale(1.05) rotate(-2deg);
+  box-shadow: 2px 2px 0px var(--ink);
+}
+
+/* ==========================================================================
+   14. Scene 07: The Final Melt (Footer)
+   ========================================================================== */
+.scene-07 {
+  background-color: var(--ink);
+  color: var(--cream-white);
+  position: relative;
+  z-index: 10;
+  padding: 150px 80px 100px 80px; /* Generous top padding for cheese melt drips */
+  border-bottom: none;
+}
+
+/* Cheese melt drips overlay */
+.cheese-drips-container {
+  position: absolute;
+  top: -12px;
+  left: 0;
+  width: 100%;
+  height: 160px;
+  display: flex;
+  justify-content: space-around;
+  z-index: 12;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.cheese-drip {
+  height: 130px;
+  width: auto;
+  object-fit: contain;
+  filter: drop-shadow(4px 4px 0px var(--ink));
+}
+
+.drip-1 {
+  transform: rotate(-5deg) translateY(-20px) scaleX(1.25);
+}
+
+.drip-2 {
+  transform: rotate(3deg) translateY(-10px) scaleX(0.9) scaleY(1.3);
+}
+
+.drip-3 {
+  transform: rotate(-2deg) translateY(-15px) scaleX(1.1);
+}
+
+.drip-4 {
+  transform: rotate(4deg) translateY(-25px) scaleX(1.3) scaleY(1.2);
+}
+
+/* Footer layout */
+.footer-content-wrapper {
+  display: grid;
+  grid-template-columns: 40fr 30fr 30fr;
+  gap: 60px;
+  width: 100%;
+  max-width: 1200px;
+  align-items: flex-start;
+  position: relative;
+  z-index: 5;
+}
+
+.footer-left-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.footer-logo {
+  font-family: 'Bungee', sans-serif;
+  font-size: 3.2rem;
+  color: var(--cream-white);
+  display: inline-block;
+  transform: rotate(-3deg);
+  margin-bottom: 20px;
+  text-shadow: 4px 4px 0px var(--ketchup);
+}
+
+.footer-tagline {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 700;
+  font-size: 1.1rem;
+  opacity: 0.8;
+  line-height: 1.5;
+  margin-bottom: 35px;
+  max-width: 320px;
+}
+
+.footer-copyright {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 700;
+  font-size: 0.9rem;
+  opacity: 0.45;
+}
+
+.footer-center-col,
+.footer-right-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.footer-header {
+  font-family: 'Bungee', sans-serif;
+  font-size: 1.25rem;
+  color: var(--mustard);
+  margin-bottom: 24px;
+  letter-spacing: 0.05em;
+}
+
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.footer-links a {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  font-size: 1.1rem;
+  text-decoration: none;
+  color: var(--cream-white);
+  opacity: 0.85;
+  transition: color 0.2s ease, opacity 0.2s ease;
+}
+
+.footer-links a:hover {
+  color: var(--mustard);
+  opacity: 1;
+}
+
+/* Waving Mascot Sticker */
+.footer-mascot {
+  position: absolute;
+  bottom: -20px;
+  right: 5%;
+  width: 220px;
+  z-index: 15;
+  transform: rotate(-5deg);
+}
+
+.footer-mascot-img {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(-5px -5px 0px var(--ketchup));
+}
+
+/* Scattered doodles */
+.footer-star-1 {
+  position: absolute;
+  top: 20%;
+  right: 40%;
+  width: 50px;
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.footer-smiley-1 {
+  position: absolute;
+  top: 45%;
+  left: 35%;
+  width: 48px;
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.footer-doodle-img {
+  width: 100%;
+  height: auto;
+  filter: invert(0.9) sepia(0.1) hue-rotate(30deg) brightness(1.2); /* Invert doodle color to light cream for dark background */
+}
+
+
+
+
+
