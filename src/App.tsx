@@ -1101,8 +1101,7 @@ function App() {
                 ) : (
                   /* Mobile: Simple Pre-Stacked static representation with Flip attributes */
                   <div className="hero-build-mobile-stack relative w-[220px] h-[280px] flex items-center justify-center animate-bounce duration-[3000ms]" style={{ visibility: isPreloaderActive ? 'hidden' : 'visible' }}>
-                    <img data-flip-id="bunTop" src={ASSETS.ingredients.bunTop} alt="Crown" className="absolute bottom-[170px] w-[180px] z-7 filter drop-shadow-[3px_3px_0px_var(--color-ink)]" />
-                    <img data-flip-id="tomato" src={ASSETS.ingredients.tomato} alt="Tomato" className="absolute bottom-[140px] w-[160px] z-6 filter drop-shadow-[3px_3px_0px_var(--color-ink)]" />
+                    <img data-flip-id="bunTop" src={ASSETS.ingredients.bunTop} alt="Crown" className="absolute bottom-[135px] w-[180px] z-7 filter drop-shadow-[3px_3px_0px_var(--color-ink)]" />
                     <img data-flip-id="cheese" src={ASSETS.ingredients.cheese} alt="Cheese" className="absolute bottom-[105px] w-[170px] z-5 filter drop-shadow-[3px_3px_0px_var(--color-ink)]" />
                     <img data-flip-id="patty" src={ASSETS.ingredients.patty} alt="Patty" className="absolute bottom-[75px] w-[175px] z-4 filter drop-shadow-[3px_3px_0px_var(--color-ink)]" />
                     <img data-flip-id="lettuce" src={ASSETS.ingredients.lettuce} alt="Lettuce" className="absolute bottom-[55px] w-[170px] z-3 filter drop-shadow-[3px_3px_0px_var(--color-ink)]" />
