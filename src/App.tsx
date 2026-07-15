@@ -1,7 +1,97 @@
 import { useEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { Flip } from 'gsap/Flip'
+import { Draggable } from 'gsap/Draggable'
+import { Preloader } from './components/Preloader'
 import Lenis from 'lenis'
+
+// Web Audio API Sound Synthesizer for Retro Playful Interaction
+class SoundSynth {
+  private static ctx: AudioContext | null = null
+
+  private static init() {
+    if (!this.ctx) {
+      this.ctx = new (window.AudioContext || (window as any).webkitAudioContext)()
+    }
+    if (this.ctx && this.ctx.state === 'suspended') {
+      this.ctx.resume()
+    }
+  }
+
+  public static playBoing() {
+    try {
+      this.init()
+      if (!this.ctx) return
+      const osc = this.ctx.createOscillator()
+      const gain = this.ctx.createGain()
+      osc.connect(gain)
+      gain.connect(this.ctx.destination)
+
+      const now = this.ctx.currentTime
+      osc.type = 'sine'
+      osc.frequency.setValueAtTime(150, now)
+      osc.frequency.exponentialRampToValueAtTime(400, now + 0.12)
+      osc.frequency.exponentialRampToValueAtTime(200, now + 0.28)
+
+      gain.gain.setValueAtTime(0.12, now)
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3)
+
+      osc.start(now)
+      osc.stop(now + 0.3)
+    } catch (e) {
+      console.warn('AudioContext not allowed or not supported yet', e)
+    }
+  }
+
+  public static playPlop() {
+    try {
+      this.init()
+      if (!this.ctx) return
+      const osc = this.ctx.createOscillator()
+      const gain = this.ctx.createGain()
+      osc.connect(gain)
+      gain.connect(this.ctx.destination)
+
+      const now = this.ctx.currentTime
+      osc.type = 'triangle'
+      osc.frequency.setValueAtTime(320, now)
+      osc.frequency.exponentialRampToValueAtTime(120, now + 0.1)
+
+      gain.gain.setValueAtTime(0.18, now)
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12)
+
+      osc.start(now)
+      osc.stop(now + 0.12)
+    } catch (e) {
+      console.warn('AudioContext not allowed or not supported yet', e)
+    }
+  }
+
+  public static playClick() {
+    try {
+      this.init()
+      if (!this.ctx) return
+      const osc = this.ctx.createOscillator()
+      const gain = this.ctx.createGain()
+      osc.connect(gain)
+      gain.connect(this.ctx.destination)
+
+      const now = this.ctx.currentTime
+      osc.type = 'sine'
+      osc.frequency.setValueAtTime(800, now)
+      osc.frequency.setValueAtTime(1200, now + 0.02)
+
+      gain.gain.setValueAtTime(0.06, now)
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04)
+
+      osc.start(now)
+      osc.stop(now + 0.04)
+    } catch (e) {
+      console.warn('AudioContext not allowed or not supported yet', e)
+    }
+  }
+}
 // Local SVG Icons for clean bundle and TS compliance
 const Clock = ({ className }: { className?: string }) => (
   <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
@@ -48,8 +138,8 @@ const ChevronDown = ({ className }: { className?: string }) => (
   </svg>
 )
 
-// Register ScrollTrigger plugin
-gsap.registerPlugin(ScrollTrigger)
+// Register ScrollTrigger, Flip, and Draggable plugins
+gsap.registerPlugin(ScrollTrigger, Flip, Draggable)
 
 // ==========================================================================
 // Assets Mapping (Paths point to public/New assets)
@@ -117,6 +207,21 @@ const ASSETS = {
     cupSoda: ASSETS_BASE + '1783954199412-853-Gemini_Generated_Image_c5fszoc5fszoc5fs.png',
     shakeMilk: ASSETS_BASE + 'Gemini_Generated_Image_m7f7e5m7f7e5m7f7.png',
     boxFries: ASSETS_BASE + '1783954199413-519-Gemini_Generated_Image_owl914owl914owl9.png',
+  },
+  // New creative assets (user-provided, white-bg keyed to transparent PNGs)
+  creative: {
+    scooterMascot: '/New assets/scooter_mascot.png',
+    scooterMascotAlt: '/New assets/scooter_mascot_alt.png',
+    chefMascot: '/New assets/chef_mascot.png',
+    dottedArrow1: '/New assets/dotted_arrow_1.png',
+    dottedArrow2: '/New assets/dotted_arrow_2.png',
+    dottedArrow3: '/New assets/dotted_arrow_3.png',
+    mustardDrip: '/New assets/mustard_dripping_seam.png',
+    polaroidFrame1: '/New assets/polaroid_frame_1.png',
+    polaroidFrame2: '/New assets/polaroid_frame_2.png',
+    maskingTapeFlat: '/New assets/masking_tape_flat.png',
+    maskingTapeIsolated: '/New assets/masking_tape_isolated.png',
+    tornPaperCream: '/New assets/torn_paper_cream.png',
   }
 }
 
@@ -132,8 +237,113 @@ const INGREDIENT_META = [
   { id: 'bunBottom', label: 'Toasted Potato Base', price: 0.50, img: ASSETS.ingredients.bunBottom, group: 'bun' }
 ]
 
+// New Diner Menu Items
+const MENU_ITEMS = [
+  {
+    id: 'bacon-cheeseburger',
+    title: 'Bacon Cheese',
+    description: 'Double beef patty, crispy beef bacon, melted cheddar cheese, pickles, and grumble sauce.',
+    price: 'BD 3.800',
+    img: '/New assets/menu/bacon_cheeseburger.png',
+    sticker: ASSETS.stickers.bestSeller,
+    rotation: '-2deg',
+    rounded: 'rounded-[24px_12px_28px_16px]'
+  },
+  {
+    id: 'veggie-burger',
+    title: 'Veggie Grumble',
+    description: 'House-made crispy plant patty, fresh lettuce, tomato, sliced red onions, and pickle mustard.',
+    price: 'BD 3.000',
+    img: '/New assets/menu/veggie_burger.png',
+    sticker: ASSETS.stickers.starGuy,
+    rotation: '1.5deg',
+    rounded: 'rounded-[14px_28px_16px_24px]'
+  },
+  {
+    id: 'hot-dog',
+    title: 'Diner Hot Dog',
+    description: 'Jumbo grilled sausage, mustard, ketchup, sweet relish, and onions in a wobbly bun.',
+    price: 'BD 2.400',
+    img: '/New assets/menu/hot_dog.png',
+    sticker: ASSETS.stickers.thumbsUp,
+    rotation: '-1.5deg',
+    rounded: 'rounded-[28px_16px_24px_12px]'
+  },
+  {
+    id: 'buffalo-wings',
+    title: 'Buffalo Wings',
+    description: 'Tangy and spicy buffalo glazed crispy chicken wings served in a wobbly paper boat.',
+    price: 'BD 3.200',
+    img: '/New assets/menu/chicken_wings.png',
+    sticker: ASSETS.stickers.kaBoom,
+    rotation: '2deg',
+    rounded: 'rounded-[12px_24px_18px_28px]'
+  },
+  {
+    id: 'chicken-tenders',
+    title: 'Chicken Tenders',
+    description: 'Crispy hand-breaded golden chicken tenders served with a side of ketchup-mustard dip.',
+    price: 'BD 2.800',
+    img: '/New assets/menu/chicken_tenders.png',
+    sticker: ASSETS.stickers.campfire,
+    rotation: '-2deg',
+    rounded: 'rounded-[20px_16px_28px_20px]'
+  },
+  {
+    id: 'onion-rings',
+    title: 'Onion Rings',
+    description: 'Crunchy batter-fried golden onion rings served in a wobbly paper cone.',
+    price: 'BD 1.800',
+    img: '/New assets/menu/onion_rings.png',
+    sticker: ASSETS.stickers.starburst,
+    rotation: '1.5deg',
+    rounded: 'rounded-[16px_28px_12px_24px]'
+  },
+  {
+    id: 'mac-cheese',
+    title: 'Diner Mac & Cheese',
+    description: 'Creamy, cheesy oven-baked macaroni loaded with melted sharp cheddar cheese.',
+    price: 'BD 2.200',
+    img: '/New assets/menu/mac_and_cheese.png',
+    sticker: ASSETS.stickers.heart,
+    rotation: '-1deg',
+    rounded: 'rounded-[28px_12px_16px_24px]'
+  },
+  {
+    id: 'chocolate-shake',
+    title: 'Chocolate Shake',
+    description: 'Double-blended thick diner-style chocolate milkshake topped with cocoa dust.',
+    price: 'BD 2.000',
+    img: '/New assets/menu/chocolate_milkshake.png',
+    sticker: ASSETS.stickers.smiley,
+    rotation: '2.5deg',
+    rounded: 'rounded-[12px_24px_18px_28px]'
+  },
+  {
+    id: 'iced-tea',
+    title: 'Sweet Iced Tea',
+    description: 'Freshly brewed chilled sweetened black tea with a splash of fresh Bahraini lemon.',
+    price: 'BD 1.200',
+    img: '/New assets/menu/iced_tea.png',
+    sticker: ASSETS.stickers.starburst,
+    rotation: '-2deg',
+    rounded: 'rounded-[24px_16px_20px_12px]'
+  },
+  {
+    id: 'brownie-ice-cream',
+    title: 'Brownie Drizzle',
+    description: 'Warm chocolate fudge brownie topped with vanilla ice cream and chocolate drizzle.',
+    price: 'BD 2.500',
+    img: '/New assets/menu/brownie_ice_cream.png',
+    sticker: ASSETS.stickers.bestSeller,
+    rotation: '1deg',
+    rounded: 'rounded-[16px_20px_24px_16px]'
+  }
+]
+
 function App() {
   const containerRef = useRef<HTMLDivElement>(null)
+  const [isPreloaderActive, setIsPreloaderActive] = useState(true)
   
   // Hero Animation Refs
   const heroSectionRef = useRef<HTMLDivElement>(null)
@@ -166,8 +376,10 @@ function App() {
 
   // Smooth Scroll (Lenis) & GSAP Sync
   useEffect(() => {
+    if (isPreloaderActive) return
+
     const lenis = new Lenis({
-      duration: 1.2,
+      duration: 1.6,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
     })
 
@@ -179,66 +391,168 @@ function App() {
     
     gsap.ticker.lagSmoothing(0)
 
-    // Scroll progress listener for custom scroll chomper
+    // Mobile scroll listener for custom scroll chomper
     const chomper = document.querySelector('.scroll-chomper-thumb') as HTMLElement
-    lenis.on('scroll', () => {
-      if (chomper && signatureSectionRef.current) {
-        const rect = signatureSectionRef.current.getBoundingClientRect()
-        const winH = window.innerHeight
-        const start = rect.top + window.scrollY - winH
-        const end = rect.bottom + window.scrollY - winH
-        const total = end - start
-        if (total > 0) {
-          const progress = Math.max(0, Math.min(1, (window.scrollY - start) / total))
-          chomper.style.transform = `translateX(${progress * 100}px)`
+    const scrollContainer = signatureScrollRef.current?.parentElement
+
+    const handleMobileScroll = () => {
+      if (window.innerWidth <= 768 && scrollContainer && chomper) {
+        const maxScroll = scrollContainer.scrollWidth - scrollContainer.clientWidth
+        if (maxScroll > 0) {
+          const progress = scrollContainer.scrollLeft / maxScroll
+          chomper.style.transform = `translateX(${progress * 150}px) rotate(${progress * 720}deg)`
         }
       }
-    })
+    }
+
+    if (scrollContainer) {
+      scrollContainer.addEventListener('scroll', handleMobileScroll)
+    }
 
     return () => {
       lenis.destroy()
       gsap.ticker.remove((time) => lenis.raf(time * 1000))
+      if (scrollContainer) {
+        scrollContainer.removeEventListener('scroll', handleMobileScroll)
+      }
     }
-  }, [])
+  }, [isPreloaderActive])
 
   // Scroll Animations (GSAP)
   useEffect(() => {
+    if (isPreloaderActive) return
+
+    // Accessibility check: disable animations if prefers-reduced-motion is active
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (prefersReducedMotion) return
+
+    const cursor = document.querySelector('.custom-cursor') as HTMLElement
+    const onMouseMove = (e: MouseEvent) => {
+      if (cursor) {
+        gsap.to(cursor, {
+          x: e.clientX - 16,
+          y: e.clientY - 16,
+          duration: 0.15,
+          ease: 'power2.out',
+          overwrite: 'auto'
+        })
+      }
+    }
+
     let ctx = gsap.context(() => {
-      // 1. Doodle-text headline reveal stagger (in About)
-      gsap.fromTo('.about-title-part',
-        { opacity: 0, y: 50, rotate: -15 },
-        {
-          opacity: 1,
-          y: 0,
-          rotate: (i) => [-3, 3, -1.5][i] || 0,
-          duration: 0.8,
-          stagger: 0.15,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: '#about',
-            start: 'top 80%',
-          }
-        }
-      )
+      let mm = gsap.matchMedia()
 
-      // About story sheet entry
-      gsap.fromTo('.about-sheet',
-        { opacity: 0, scale: 0.9, rotate: -5 },
-        {
-          opacity: 1,
+      // Desktop layout animations (Hero pin and About reveal)
+      mm.add('(min-width: 769px)', () => {
+        const parent = document.getElementById('hero-about-parent')
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: parent,
+            start: 'top top',
+            end: '+=500%', // exactly 500vh for ultra-slow, smooth scroll build
+            scrub: true,
+            pin: true,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+          }
+        })
+
+        // First half: Burger BUILDS on scroll down (ingredients assemble slowly)
+        // Bottom bun slides up into place
+        tl.fromTo('.build-bun-bottom', { y: 250, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: 'power2.out' }, 0)
+        // Lettuce pops from side
+        tl.fromTo('.build-lettuce', { x: 200, opacity: 0 }, { x: 0, opacity: 1, duration: 0.4, ease: 'power2.out' }, 0.3)
+        // Patty falls in from left
+        tl.fromTo('.build-patty', { x: -200, opacity: 0 }, { x: 0, opacity: 1, duration: 0.4, ease: 'power2.out' }, 0.6)
+        // Cheese melts down into place
+        tl.fromTo('.build-cheese', { y: -150, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: 'power2.out' }, 0.9)
+        // Cheese drip appears
+        tl.fromTo('.build-cheese-drip', { scaleY: 0, transformOrigin: 'top' }, { scaleY: 1, duration: 0.3, ease: 'power2.out' }, 1.1)
+        // Tomato spins in from right
+        tl.fromTo('.build-tomato', { x: 180, opacity: 0, rotation: -90 }, { x: 0, opacity: 1, rotation: 0, duration: 0.4, ease: 'power2.out' }, 1.3)
+        // Onion bounces from left
+        tl.fromTo('.build-onion', { x: -180, opacity: 0 }, { x: 0, opacity: 1, duration: 0.4, ease: 'power2.out' }, 1.6)
+        // Top bun drops from above last
+        tl.fromTo('.build-bun-top', { y: -250, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: 'power2.out' }, 1.9)
+
+        // Second half: About section rises and Hero moves away
+        tl.to('#about', {
+          y: '0%',
+          rotateX: '0deg',
           scale: 1,
-          rotate: -1.5,
-          duration: 0.8,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: '#about',
-            start: 'top 70%',
-          }
-        }
-      )
+          ease: 'power2.out',
+        }, 2.9)
 
-      // 2. Floating sticker parallax effect
-      // Loop stickers and give them scroll-driven parallax offsets
+        tl.to(heroSectionRef.current, {
+          scale: 0.97,
+          opacity: 0.92,
+          filter: 'brightness(0.96)',
+          ease: 'power2.out',
+        }, 2.9)
+
+        // Rotate Hero burger slightly during transition
+        tl.to('.hero-scroll-tilt-burger', {
+          rotation: 4,
+          duration: 0.5,
+          yoyo: true,
+          repeat: 1,
+          ease: 'sine.inOut'
+        }, 2.9)
+
+        // About card contents staggered 100ms apart (starting at 3.0)
+        tl.fromTo('.about-title-part', 
+          { y: 60, opacity: 0 }, 
+          { y: 0, opacity: 1, stagger: 0.1, duration: 0.6, ease: 'power2.out' }, 
+          3.0
+        )
+        tl.fromTo('.about-paragraph', 
+          { y: 50, opacity: 0 }, 
+          { y: 0, opacity: 1, duration: 0.6, ease: 'power2.out' }, 
+          3.2
+        )
+        tl.fromTo('.about-sticker-doodle', 
+          { scale: 0, opacity: 0 }, 
+          { scale: 1, opacity: 1, duration: 0.5, ease: 'back.out(1.5)' }, 
+          3.3
+        )
+        tl.fromTo('.about-sheet', 
+          { y: 60, opacity: 0, rotate: -5 }, 
+          { y: 0, opacity: 1, rotate: -1.5, duration: 0.6, ease: 'back.out(1.2)' }, 
+          3.4
+        )
+        tl.fromTo('.about-mascot', 
+          { scale: 0, opacity: 0, rotate: 10 }, 
+          { scale: 1, opacity: 1, rotate: 0, duration: 0.6, ease: 'back.out(1.4)' }, 
+          3.5
+        )
+
+        // Scroll Velocity Tilt: Burger rotates slightly on fast scrolls
+        ScrollTrigger.create({
+          trigger: parent,
+          start: 'top top',
+          end: '+=500%',
+          onUpdate: (self) => {
+            const vel = self.getVelocity()
+            const rotation = Math.max(-3, Math.min(3, vel * 0.0015))
+            gsap.to('.hero-scroll-tilt-burger', {
+              rotation: rotation,
+              duration: 0.4,
+              ease: 'power2.out',
+              overwrite: 'auto'
+            })
+          }
+        })
+      })
+
+      // Mobile simple entry animation on load
+      mm.add('(max-width: 768px)', () => {
+        gsap.fromTo('.hero-build-mobile-stack > img',
+          { opacity: 0, scale: 0.5 },
+          { opacity: 1, scale: 1, duration: 0.6, stagger: 0.1, ease: 'back.out(1.2)' }
+        )
+      })
+
+      // 2. Floating sticker parallax effect (independent, matches DOM triggers)
       gsap.utils.toArray<HTMLElement>('.floating-sticker').forEach((sticker) => {
         const speed = parseFloat(sticker.getAttribute('data-parallax-speed') || '0.15')
         gsap.to(sticker, {
@@ -251,21 +565,33 @@ function App() {
             scrub: true,
           }
         })
-
-        // Also add a continuous slow idle float
-        gsap.to(sticker.querySelector('.sticker-img-inner'), {
-          y: 'random(-4, 4)',
-          x: 'random(-3, 3)',
-          rotation: 'random(-3, 3)',
-          duration: 'random(4, 6)',
-          repeat: -1,
-          yoyo: true,
-          ease: 'sine.inOut',
-        })
       })
 
-      // 3. Pinned horizontal scroll panel (Signature cards)
-      if (!isMobile) {
+      // Persistent infinite loops (Smile rotation, stickers floating, steam)
+      gsap.to('.smile-rotate-inner', {
+        rotation: 360,
+        duration: 12,
+        repeat: -1,
+        ease: 'none'
+      })
+
+      gsap.utils.toArray<HTMLElement>('.floating-sticker').forEach((sticker) => {
+        const inner = sticker.querySelector('.sticker-img-inner')
+        if (inner) {
+          gsap.to(inner, {
+            y: 'random(-4, 4)',
+            x: 'random(-3, 3)',
+            rotation: 'random(-3, 3)',
+            duration: 'random(4, 6)',
+            repeat: -1,
+            yoyo: true,
+            ease: 'sine.inOut'
+          })
+        }
+      })
+
+      // Pinned horizontal scroll panel (Signature cards)
+      mm.add('(min-width: 769px)', () => {
         gsap.to(signatureScrollRef.current, {
           x: () => -(signatureScrollRef.current?.scrollWidth || 0) + window.innerWidth * 0.9,
           ease: 'none',
@@ -276,11 +602,18 @@ function App() {
             start: 'top top',
             end: () => `+=${signatureScrollRef.current?.scrollWidth}`,
             invalidateOnRefresh: true,
+            onUpdate: (self) => {
+              const progress = self.progress
+              const chomper = document.querySelector('.scroll-chomper-thumb') as HTMLElement
+              if (chomper) {
+                chomper.style.transform = `translateX(${progress * 150}px) rotate(${progress * 720}deg)`
+              }
+            }
           }
         })
-      }
+      })
 
-      // 4. Feature showcase blocks clip-path wipe reveal (in About and Menu)
+      // Feature showcase blocks clip-path wipe reveal
       gsap.utils.toArray<HTMLElement>('.reveal-card').forEach((card) => {
         gsap.fromTo(card,
           { clipPath: 'polygon(0% 0%, 0% 0%, 0% 100%, 0% 100%)' },
@@ -288,6 +621,7 @@ function App() {
             clipPath: 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)',
             duration: 0.8,
             ease: 'power3.out',
+            clearProps: 'clipPath',
             scrollTrigger: {
               trigger: card,
               start: 'top 85%',
@@ -296,41 +630,6 @@ function App() {
         )
       })
 
-      // 5. Hero scroll-driven burger stack build animation
-      if (!isMobile) {
-        const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: heroSectionRef.current,
-            start: 'top top',
-            end: 'bottom top',
-            scrub: true,
-            pin: true,
-          }
-        })
-
-        // Explode spacing timeline
-        tl.fromTo('.build-bun-top', { y: -250, opacity: 0 }, { y: 0, opacity: 1, ease: 'power1.out' }, 0)
-          .fromTo('.build-onion', { x: -180, opacity: 0 }, { x: 0, opacity: 1, ease: 'power1.out' }, 0.1)
-          .fromTo('.build-tomato', { x: 180, opacity: 0 }, { x: 0, opacity: 1, ease: 'power1.out' }, 0.2)
-          .fromTo('.build-cheese', { y: 150, opacity: 0 }, { y: 0, opacity: 1, ease: 'power1.out' }, 0.35)
-          .fromTo('.build-patty', { x: -200, opacity: 0 }, { x: 0, opacity: 1, ease: 'power1.out' }, 0.45)
-          .fromTo('.build-lettuce', { x: 200, opacity: 0 }, { x: 0, opacity: 1, ease: 'power1.out' }, 0.55)
-          .fromTo('.build-bun-bottom', { y: 250, opacity: 0 }, { y: 0, opacity: 1, ease: 'power1.out' }, 0.65)
-          
-          // Cheese Drip melting in last
-          .fromTo('.build-cheese-drip', 
-            { scaleY: 0, transformOrigin: 'top' }, 
-            { scaleY: 1, duration: 0.35, ease: 'power2.out' }, 
-            0.75
-          )
-      } else {
-        // Mobile simple entry animation on load
-        gsap.fromTo('.hero-build-mobile-stack > img',
-          { opacity: 0, scale: 0.5 },
-          { opacity: 1, scale: 1, duration: 0.6, stagger: 0.1, ease: 'back.out(1.2)' }
-        )
-      }
-
       // Reviews notes entrance stagger
       gsap.fromTo('.review-sticky-note',
         { opacity: 0, y: 60, scale: 0.8 },
@@ -338,9 +637,9 @@ function App() {
           opacity: 1,
           y: 0,
           scale: 1,
-          duration: 0.8,
-          stagger: 0.15,
-          ease: 'power3.out',
+          duration: 1.2,
+          stagger: 0.25,
+          ease: 'power2.out',
           scrollTrigger: {
             trigger: '#reviews',
             start: 'top 75%',
@@ -348,7 +647,7 @@ function App() {
         }
       )
 
-      // Cheese drip transition vertical scaleY at footer top boundary
+      // Cheese drip transition scaleY at footer boundary
       gsap.fromTo('.footer-cheese-melt',
         { scaleY: 0.1 },
         {
@@ -363,15 +662,113 @@ function App() {
         }
       )
 
+      // 4. Draggable Scrapbook Stickers
+      Draggable.create('.draggable-sticker', {
+        type: 'x,y',
+        bounds: '#hero-about-parent',
+        edgeResistance: 0.65,
+        onPress: function() {
+          SoundSynth.playBoing()
+          gsap.to(this.target, { 
+            scale: 1.15, 
+            rotate: '+=5', 
+            zIndex: 100,
+            duration: 0.2 
+          })
+        },
+        onRelease: function() {
+          SoundSynth.playBoing()
+          gsap.to(this.target, { 
+            scale: 1.0, 
+            rotate: '-=5', 
+            duration: 0.3, 
+            ease: 'elastic.out(1, 0.75)' 
+          })
+        }
+      })
+
+      // 5. 3D Card Hover Perspective Tilt for Signature items
+      const cards = gsap.utils.toArray<HTMLElement>('.reveal-card')
+      cards.forEach((card) => {
+        const onCardMove = (e: MouseEvent) => {
+          const rect = card.getBoundingClientRect()
+          const x = e.clientX - rect.left - rect.width / 2
+          const y = e.clientY - rect.top - rect.height / 2
+          const rotateX = -(y / (rect.height / 2)) * 12
+          const rotateY = (x / (rect.width / 2)) * 12
+          
+          gsap.to(card, {
+            rotateX: rotateX,
+            rotateY: rotateY,
+            transformPerspective: 800,
+            scale: 1.04,
+            duration: 0.25,
+            ease: 'power2.out',
+            overwrite: 'auto'
+          })
+        }
+        
+        const onCardLeave = () => {
+          gsap.to(card, {
+            rotateX: 0,
+            rotateY: 0,
+            scale: 1,
+            duration: 0.4,
+            ease: 'power2.out',
+            overwrite: 'auto'
+          })
+        }
+
+        card.addEventListener('mousemove', onCardMove)
+        card.addEventListener('mouseleave', onCardLeave)
+      })
+
     }, containerRef)
 
-    return () => ctx.revert()
-  }, [isMobile])
+    if (cursor) {
+      window.addEventListener('mousemove', onMouseMove)
+      
+      const hoverables = document.querySelectorAll('a, button, [role="button"], .draggable-sticker, .toggle-ingredient-btn')
+      hoverables.forEach(el => {
+        el.addEventListener('mouseenter', () => {
+          gsap.to(cursor, {
+            scale: 1.6,
+            backgroundColor: 'var(--color-ketchup)',
+            duration: 0.2
+          })
+        })
+        el.addEventListener('mouseleave', () => {
+          gsap.to(cursor, {
+            scale: 1.0,
+            backgroundColor: 'var(--color-mustard)',
+            duration: 0.2
+          })
+        })
+        el.addEventListener('click', () => {
+          SoundSynth.playClick()
+        })
+      })
+    }
+
+    // Window resize observer to refresh GSAP positions
+    const handleResize = () => {
+      ScrollTrigger.refresh()
+    }
+    window.addEventListener('resize', handleResize)
+
+    return () => {
+      ctx.revert()
+      window.removeEventListener('resize', handleResize)
+      window.removeEventListener('mousemove', onMouseMove)
+    }
+  }, [isMobile, isPreloaderActive])
 
   // Interactive toggle ingredient function
   const toggleIngredient = (id: string) => {
     let updatedLayers: string[]
     const isCurrentlyActive = activeLayers.includes(id)
+
+    SoundSynth.playPlop()
 
     if (isCurrentlyActive) {
       // Remove layer (keep bottom bun)
@@ -407,6 +804,81 @@ function App() {
       }
     }, 20)
   }
+
+  // Reset the interactive stack builder
+  const resetStack = () => {
+    SoundSynth.playBoing()
+    setActiveLayers(['bunBottom'])
+  }
+
+  // Randomize stack with bouncy stagger drops
+  const randomizeStack = () => {
+    SoundSynth.playBoing()
+    const options = ['bunTop', 'tomato', 'onion', 'pickle', 'cheese', 'patty', 'lettuce']
+    const newStack = ['bunBottom']
+    
+    // Choose 3 to 7 random ingredients
+    const count = Math.floor(Math.random() * 5) + 3
+    for (let i = 0; i < count; i++) {
+      const randIng = options[Math.floor(Math.random() * options.length)]
+      if (randIng === 'bunTop') continue
+      newStack.push(randIng)
+    }
+    newStack.push('bunTop')
+
+    // Chronologically sort matching metadata order (allows multiple beef/cheese)
+    const orderedStack: string[] = []
+    INGREDIENT_META.forEach(item => {
+      const matches = newStack.filter(id => id === item.id)
+      matches.forEach(() => orderedStack.push(item.id))
+    })
+
+    setActiveLayers(orderedStack)
+
+    // Bounce-in drop animations targeting unique indices
+    setTimeout(() => {
+      orderedStack.forEach((_, index) => {
+        const element = document.querySelector(`.layer-index-${index}`)
+        if (element) {
+          gsap.fromTo(element,
+            { y: -300, scale: 0.5, rotate: -20, opacity: 0 },
+            {
+              y: ((orderedStack.length - 1 - index) - (orderedStack.length - 1) / 2) * -18,
+              scale: 1,
+              rotate: () => Math.random() * 6 - 3,
+              opacity: 1,
+              duration: 0.6,
+              ease: 'bounce.out',
+              delay: (orderedStack.length - 1 - index) * 0.06
+            }
+          )
+        }
+      })
+    }, 20)
+  }
+
+  // Dynamic Grumble Scale Name
+  const getGrumbleScaleName = () => {
+    const pattiesCount = activeLayers.filter(l => l === 'patty').length
+    const cheeseCount = activeLayers.filter(l => l === 'cheese').length
+    const totalIngredients = activeLayers.length
+
+    if (totalIngredients <= 2) return 'The Bare Bun 🥖'
+    if (pattiesCount === 0) return 'The Veggie Grumble 🥬'
+    if (pattiesCount === 1) {
+      if (cheeseCount >= 2) return 'The Cheesy Single 🧀'
+      return 'The Classic Grumble Single 🍔'
+    }
+    if (pattiesCount === 2) {
+      if (cheeseCount >= 2) return 'The Bahraini Tower of Cheese 🧀🧀'
+      return 'The Double Smash Monster 🍔🍔'
+    }
+    if (pattiesCount >= 3) {
+      return 'THE GUT-BUSTER SMASH TOWER! 👑🔥'
+    }
+    return 'The Custom Stack 🛠️'
+  }
+
 
   // Calculate current price total
   const totalPrice = activeLayers.reduce((total, id) => {
@@ -461,6 +933,18 @@ function App() {
   return (
     <div ref={containerRef} className="relative min-h-screen overflow-x-hidden selection:bg-ketchup selection:text-cream">
       
+      {/* Custom Playful Scrapbook Cursor */}
+      <div className="custom-cursor hidden md:block fixed pointer-events-none z-[99999] top-0 left-0 w-8 h-8 rounded-full border-3 border-ink bg-mustard shadow-[2px_2px_0px_var(--color-ink)] origin-center wobbly-button" />
+
+      {/* Premium Full-Screen Morphing Preloader */}
+      {isPreloaderActive && (
+        <Preloader
+          assets={ASSETS}
+          heroBurgerRef={heroBuildRef}
+          onComplete={() => setIsPreloaderActive(false)}
+        />
+      )}
+
       {/* Tactile Paper Overlay for Texture */}
       <div className="paper-overlay" />
 
@@ -478,30 +962,39 @@ function App() {
         </defs>
       </svg>
 
-      {/* ==========================================================================
-         SCENE 01: HERO — "The Belly Noise & The Grumble Begins"
-         ========================================================================== */}
-      <div 
-        ref={heroSectionRef} 
-        id="hero" 
-        className={`relative w-full ${isMobile ? 'min-h-[120vh]' : 'min-h-[200vh]'} bg-paper`}
-      >
+      {/* GSAP Pinned Wrapper for Hero-to-About Transition */}
+      <div id="hero-about-parent" className="relative w-full overflow-visible perspective-container">
+
+        {/* ==========================================================================
+           SCENE 01: HERO — "The Belly Noise & The Grumble Begins"
+           ========================================================================== */}
+        <div 
+          ref={heroSectionRef} 
+          id="hero" 
+          className={`perspective-hero relative w-full ${isMobile ? 'min-h-[120vh]' : 'min-h-screen'} bg-paper`}
+          style={{ visibility: isPreloaderActive ? 'hidden' : 'visible', opacity: isPreloaderActive ? 0 : 1 }}
+        >
         <div className="sticky top-0 w-full min-h-screen flex flex-col justify-between py-6 md:py-8">
+          {/* Rotating stamp/seal badge */}
+          <div className="absolute top-24 right-12 w-28 h-28 hidden md:block z-40 smile-rotate-inner pointer-events-none">
+            <img src={ASSETS.stickers.smiley} alt="Rotatable smiley badge" className="w-full h-full filter drop-shadow-[4px_4px_0px_var(--color-ink)]" />
+          </div>
+          
           <div className="w-full max-w-6xl mx-auto px-6 md:px-12 flex flex-col justify-between min-h-[calc(100vh-4rem)]">
             
             {/* Header Navigation */}
-            <header className="w-full flex justify-between items-center z-50">
+            <header className="w-full flex flex-col sm:flex-row justify-between items-center gap-4 z-50">
               <a href="#hero" className="no-underline">
                 <div className="font-poster text-2xl md:text-3xl text-cream bg-ketchup py-1.5 px-6 border-3 border-ink rounded-[12px_28px_16px_24px] shadow-[4px_4px_0px_var(--color-ink)] rotate-[-3deg] hover:rotate-[-1deg] hover:scale-105 transition-all wobbly">
                   grumble
                 </div>
               </a>
               
-              <nav className="flex gap-4 md:gap-8 items-center">
-                <a href="#menu" className="font-body font-extrabold text-base md:text-lg text-ink hover:underline decoration-3 decoration-ink decoration-offset-2">Menu</a>
-                <a href="#about" className="font-body font-extrabold text-base md:text-lg text-ink hover:underline decoration-3 decoration-ink decoration-offset-2">About</a>
-                <a href="#reviews" className="font-body font-extrabold text-base md:text-lg text-ink hover:underline decoration-3 decoration-ink decoration-offset-2">Reviews</a>
-                <a href="#visit" className="font-body font-extrabold text-base md:text-lg text-ink hover:underline decoration-3 decoration-ink decoration-offset-2">Visit</a>
+              <nav className="flex gap-4 sm:gap-6 md:gap-8 items-center flex-wrap justify-center">
+                <a href="#menu" className="font-body font-extrabold text-base md:text-lg text-ink hover:translate-y-[-2px] hover:text-ketchup transition-all duration-300 ease-out hover:underline decoration-3 decoration-ink decoration-offset-2">Menu</a>
+                <a href="#about" className="font-body font-extrabold text-base md:text-lg text-ink hover:translate-y-[-2px] hover:text-ketchup transition-all duration-300 ease-out hover:underline decoration-3 decoration-ink decoration-offset-2">About</a>
+                <a href="#reviews" className="font-body font-extrabold text-base md:text-lg text-ink hover:translate-y-[-2px] hover:text-ketchup transition-all duration-300 ease-out hover:underline decoration-3 decoration-ink decoration-offset-2">Reviews</a>
+                <a href="#visit" className="font-body font-extrabold text-base md:text-lg text-ink hover:translate-y-[-2px] hover:text-ketchup transition-all duration-300 ease-out hover:underline decoration-3 decoration-ink decoration-offset-2">Visit</a>
               </nav>
             </header>
 
@@ -555,66 +1048,66 @@ function App() {
                 
                 {!isMobile ? (
                   /* Desktop: Pinned Scroll-Driven Stack (built inside fixed viewport wrapper) */
-                  <div ref={heroBuildRef} className="relative w-full max-w-[360px] h-[400px] flex items-center justify-center">
+                  <div ref={heroBuildRef} className="hero-scroll-tilt-burger relative w-full max-w-[360px] h-[400px] flex items-center justify-center">
                     
                     {/* Top Bun */}
-                    <div className="build-bun-top absolute w-[260px] z-10 bottom-[220px]">
+                    <div data-flip-id="bunTop" className="build-bun-top absolute w-[260px] z-10 bottom-[220px]" style={{ visibility: isPreloaderActive ? 'hidden' : 'visible', opacity: 0 }}>
                       <img src={ASSETS.ingredients.bunTop} alt="Sesame Crown" className="w-full h-auto object-contain filter drop-shadow-[4px_4px_0px_var(--color-ink)]" />
                     </div>
 
                     {/* Onion Ring */}
-                    <div className="build-onion absolute w-[230px] z-9 bottom-[190px] rotate-[5deg]">
+                    <div data-flip-id="onion" className="build-onion absolute w-[230px] z-9 bottom-[190px] rotate-[5deg]" style={{ visibility: isPreloaderActive ? 'hidden' : 'visible', opacity: 0 }}>
                       <img src={ASSETS.ingredients.onion} alt="Onion" className="w-full h-auto object-contain filter drop-shadow-[4px_4px_0px_var(--color-ink)]" />
                     </div>
 
                     {/* Tomato */}
-                    <div className="build-tomato absolute w-[220px] z-8 bottom-[165px] rotate-[-4deg]">
+                    <div data-flip-id="tomato" className="build-tomato absolute w-[220px] z-8 bottom-[165px] rotate-[-4deg]" style={{ visibility: isPreloaderActive ? 'hidden' : 'visible', opacity: 0 }}>
                       <img src={ASSETS.ingredients.tomato} alt="Tomato" className="w-full h-auto object-contain filter drop-shadow-[4px_4px_0px_var(--color-ink)]" />
                     </div>
 
                     {/* Melted Cheese */}
-                    <div className="build-cheese absolute w-[240px] z-7 bottom-[125px]">
+                    <div data-flip-id="cheese" className="build-cheese absolute w-[240px] z-7 bottom-[125px]" style={{ visibility: isPreloaderActive ? 'hidden' : 'visible', opacity: 0 }}>
                       <img src={ASSETS.ingredients.cheese} alt="Cheddar Cheese" className="w-full h-auto object-contain filter drop-shadow-[4px_4px_0px_var(--color-ink)]" />
                     </div>
 
                     {/* Patty */}
-                    <div className="build-patty absolute w-[250px] z-6 bottom-[85px] rotate-[2deg]">
+                    <div data-flip-id="patty" className="build-patty absolute w-[250px] z-6 bottom-[85px] rotate-[2deg]" style={{ visibility: isPreloaderActive ? 'hidden' : 'visible', opacity: 0 }}>
                       <img src={ASSETS.ingredients.patty} alt="Beef Patty" className="w-full h-auto object-contain filter drop-shadow-[4px_4px_0px_var(--color-ink)]" />
                     </div>
 
                     {/* Lettuce */}
-                    <div className="build-lettuce absolute w-[245px] z-5 bottom-[60px] rotate-[-2deg]">
+                    <div data-flip-id="lettuce" className="build-lettuce absolute w-[245px] z-5 bottom-[60px] rotate-[-2deg]" style={{ visibility: isPreloaderActive ? 'hidden' : 'visible', opacity: 0 }}>
                       <img src={ASSETS.ingredients.lettuce} alt="Lettuce" className="w-full h-auto object-contain filter drop-shadow-[4px_4px_0px_var(--color-ink)]" />
                     </div>
 
                     {/* Bottom Bun */}
-                    <div className="build-bun-bottom absolute w-[255px] z-4 bottom-[30px]">
+                    <div data-flip-id="bunBottom" className="build-bun-bottom absolute w-[255px] z-4 bottom-[30px]" style={{ visibility: isPreloaderActive ? 'hidden' : 'visible', opacity: 0 }}>
                       <img src={ASSETS.ingredients.bunBottom} alt="Toasted Base" className="w-full h-auto object-contain filter drop-shadow-[4px_4px_0px_var(--color-ink)]" />
                     </div>
 
-                    {/* Cheese Melt Drip (Melt-in wow effect at the end) */}
-                    <div className="build-cheese-drip absolute w-[100px] z-8 bottom-[90px] left-[130px]">
+                    {/* Cheese Melt Drip */}
+                    <div className="build-cheese-drip absolute w-[100px] z-8 bottom-[90px] left-[130px]" style={{ visibility: isPreloaderActive ? 'hidden' : 'visible', opacity: 0 }}>
                       <img src={ASSETS.sauces.sauceSplash} alt="Cheese Drip" className="w-full h-auto object-contain filter drop-shadow-[2px_2px_0px_var(--color-ink)]" />
                     </div>
 
                     {/* Parallax elements */}
-                    <div className="absolute -top-8 -right-4 w-28 rotate-[15deg] floating-sticker hidden md:block" data-parallax-speed="0.2">
+                    <div className="absolute -top-8 -right-4 w-28 rotate-[15deg] floating-sticker draggable-sticker cursor-grab hidden md:block" data-parallax-speed="0.2">
                       <img src={ASSETS.stickers.starGuy} alt="Star Character" className="w-full h-auto sticker-img-inner filter drop-shadow-[3px_3px_0px_var(--color-ink)]" />
                     </div>
-                    <div className="absolute bottom-4 -left-12 w-24 rotate-[-12deg] floating-sticker hidden md:block" data-parallax-speed="0.1">
+                    <div className="absolute bottom-4 -left-12 w-24 rotate-[-12deg] floating-sticker draggable-sticker cursor-grab hidden md:block" data-parallax-speed="0.1">
                       <img src={ASSETS.stickers.smiley} alt="Smiley sticker" className="w-full h-auto sticker-img-inner filter drop-shadow-[3px_3px_0px_var(--color-ink)]" />
                     </div>
 
                   </div>
                 ) : (
-                  /* Mobile: Simple Pre-Stacked static representation with slow bounce */
-                  <div className="hero-build-mobile-stack relative w-[220px] h-[280px] flex items-center justify-center animate-bounce duration-[3000ms]">
-                    <img src={ASSETS.ingredients.bunTop} alt="Crown" className="absolute bottom-[170px] w-[180px] z-7 filter drop-shadow-[3px_3px_0px_var(--color-ink)]" />
-                    <img src={ASSETS.ingredients.tomato} alt="Tomato" className="absolute bottom-[140px] w-[160px] z-6 filter drop-shadow-[3px_3px_0px_var(--color-ink)]" />
-                    <img src={ASSETS.ingredients.cheese} alt="Cheese" className="absolute bottom-[105px] w-[170px] z-5 filter drop-shadow-[3px_3px_0px_var(--color-ink)]" />
-                    <img src={ASSETS.ingredients.patty} alt="Patty" className="absolute bottom-[75px] w-[175px] z-4 filter drop-shadow-[3px_3px_0px_var(--color-ink)]" />
-                    <img src={ASSETS.ingredients.lettuce} alt="Lettuce" className="absolute bottom-[55px] w-[170px] z-3 filter drop-shadow-[3px_3px_0px_var(--color-ink)]" />
-                    <img src={ASSETS.ingredients.bunBottom} alt="Base" className="absolute bottom-[20px] w-[180px] z-2 filter drop-shadow-[3px_3px_0px_var(--color-ink)]" />
+                  /* Mobile: Simple Pre-Stacked static representation with Flip attributes */
+                  <div className="hero-build-mobile-stack relative w-[220px] h-[280px] flex items-center justify-center animate-bounce duration-[3000ms]" style={{ visibility: isPreloaderActive ? 'hidden' : 'visible' }}>
+                    <img data-flip-id="bunTop" src={ASSETS.ingredients.bunTop} alt="Crown" className="absolute bottom-[170px] w-[180px] z-7 filter drop-shadow-[3px_3px_0px_var(--color-ink)]" />
+                    <img data-flip-id="tomato" src={ASSETS.ingredients.tomato} alt="Tomato" className="absolute bottom-[140px] w-[160px] z-6 filter drop-shadow-[3px_3px_0px_var(--color-ink)]" />
+                    <img data-flip-id="cheese" src={ASSETS.ingredients.cheese} alt="Cheese" className="absolute bottom-[105px] w-[170px] z-5 filter drop-shadow-[3px_3px_0px_var(--color-ink)]" />
+                    <img data-flip-id="patty" src={ASSETS.ingredients.patty} alt="Patty" className="absolute bottom-[75px] w-[175px] z-4 filter drop-shadow-[3px_3px_0px_var(--color-ink)]" />
+                    <img data-flip-id="lettuce" src={ASSETS.ingredients.lettuce} alt="Lettuce" className="absolute bottom-[55px] w-[170px] z-3 filter drop-shadow-[3px_3px_0px_var(--color-ink)]" />
+                    <img data-flip-id="bunBottom" src={ASSETS.ingredients.bunBottom} alt="Base" className="absolute bottom-[20px] w-[180px] z-2 filter drop-shadow-[3px_3px_0px_var(--color-ink)]" />
                   </div>
                 )}
 
@@ -637,30 +1130,46 @@ function App() {
 
       {/* 
          SCENE TRANSITION 1: Giant Mustard Paint stroke boundary breaker 
-         Guides eye downward from Hero to About 
+         Guides eye downward from Hero to About.
+         Moved inside the About section to prevent clipping.
       */}
-      <div className="scene-divider relative flex justify-center">
-        <img 
-          src={ASSETS.sauces.sauceSplash} 
-          alt="Sauce smear" 
-          className="absolute -top-12 w-[180px] md:w-[260px] rotate-[-5deg] z-20 filter drop-shadow-[4px_4px_0px_var(--color-ink)] opacity-90" 
-        />
-      </div>
 
       {/* ==========================================================================
          SCENE 02: ABOUT — "Hey, We're Grumble!" (Collage layout)
          ========================================================================== */}
       <section 
         id="about" 
-        className="relative w-full min-h-screen bg-paper-2 py-24 border-t-3 border-b-3 border-ink overflow-hidden"
+        className="relative lg:absolute lg:top-0 lg:left-0 w-full min-h-screen bg-paper-2 py-24 border-t-3 border-b-3 border-ink overflow-visible lg:transform lg:translate-y-full z-30 shadow-[0_-40px_80px_rgba(0,0,0,0.18)]"
       >
+        {/* Sauce splash divider straddling the top border */}
+        <div className="absolute -top-10 left-1/2 -translate-x-1/2 flex justify-center z-40 pointer-events-none">
+          <img 
+            src={ASSETS.sauces.sauceSplash} 
+            alt="Sauce smear" 
+            className="w-[180px] md:w-[260px] rotate-[-5deg] filter drop-shadow-[4px_4px_0px_var(--color-ink)] opacity-90" 
+          />
+        </div>
         {/* Background decorative green splat (subtle low opacity) */}
         <div className="absolute top-10 left-[-5%] w-[400px] opacity-[0.12] pointer-events-none rotate-[20deg]">
           <img src={ASSETS.backgrounds.greenSplats} alt="" className="w-full h-auto" />
         </div>
 
-        <div className="max-w-6xl mx-auto px-6 md:px-12 grid grid-cols-1 lg:grid-cols-[50fr_50fr] gap-16 items-center relative z-10">
+        <div className="max-w-6xl mx-auto px-6 md:px-12 grid grid-cols-1 lg:grid-cols-2 gap-16 items-center relative z-10">
           
+          {/* Left Polaroid Photo (Red Box 1) - Desktop Only */}
+          <div className="about-mascot hidden lg:block absolute left-[-110px] xl:left-[-160px] top-[40%] -translate-y-1/2 w-32 md:w-36 bg-cream border-3 border-ink p-2 pb-5 shadow-[4px_4px_0px_var(--color-ink)] rotate-[-8deg] hover:scale-105 transition-all z-20 hover:z-30">
+            {/* Masking tape on chef polaroid */}
+            <div className="absolute top-[-12px] left-[20%] w-16 rotate-[5deg] pointer-events-none">
+              <img src={ASSETS.creative.maskingTapeIsolated} className="w-full h-auto" />
+            </div>
+            {/* Image window */}
+            <div className="w-full aspect-square bg-[#1a1512] overflow-hidden relative border-2 border-ink">
+              <img src={ASSETS.creative.chefMascot} className="w-full h-full object-cover scale-110 translate-y-1" alt="Chef Mascot" />
+            </div>
+            {/* Polaroid Caption */}
+            <div className="text-center font-marker text-[11px] text-ink mt-2 uppercase tracking-wider">Our Chef!</div>
+          </div>
+
           {/* Left side: Typographic scrawled headline */}
           <div className="flex flex-col items-start gap-4">
             <h2 className="font-poster text-5xl md:text-7xl leading-none flex flex-col items-start gap-2 select-none">
@@ -669,12 +1178,12 @@ function App() {
               <span className="about-title-part text-mustard rotate-[-1deg] ml-16 md:ml-32">grumble!</span>
             </h2>
             
-            <p className="font-body text-xl font-bold text-ink mt-6 text-left max-w-md">
+            <p className="about-paragraph font-body text-xl font-bold text-ink mt-6 text-left max-w-md">
               We aren't a corporate burger chain. We make messy, retro-inspired burgers that talk back. Big grumbles, happy bellies!
             </p>
 
             {/* Hand-drawn arrow pointing to date stamp sticker */}
-            <div className="relative mt-8 ml-12 hidden md:block">
+            <div className="about-sticker-doodle relative mt-8 ml-12 hidden md:block">
               <img src={ASSETS.doodles.arrow} alt="Arrow Doodle" className="w-[110px] rotate-[140deg] filter drop-shadow-[2px_2px_0px_var(--color-ink)]" />
               <div className="absolute top-14 left-24 rotate-[6deg] wobbly select-none">
                 <div className="bg-mustard text-ink text-sm font-poster border-2 border-ink px-4 py-2 rounded-lg shadow-[3px_3px_0px_var(--color-ink)]">
@@ -684,14 +1193,16 @@ function App() {
             </div>
           </div>
 
-          {/* Right side: Taped index card & Mascot sticker collage */}
-          <div className="relative w-full min-h-[450px] flex items-center justify-center">
+          {/* Right side: Clean scrapbook layout with story card */}
+          <div className="relative w-full min-h-[480px] flex items-center justify-center select-none">
             
             {/* Story Card (Torn paper card layout) */}
-            <div className="about-sheet relative w-full max-w-md bg-cream border-3 border-ink p-8 shadow-[8px_8px_0px_var(--color-ink)] rotate-[-1.5deg] text-left hover:scale-[1.02] transition-transform">
+            <div className="about-sheet relative w-full max-w-md bg-cream border-3 border-ink p-8 shadow-[8px_8px_0px_var(--color-ink)] rotate-[-1deg] text-left hover:scale-[1.02] transition-transform z-10">
               
-              {/* Tape strip at top */}
-              <div className="absolute top-[-14px] left-[38%] w-[110px] h-[26px] washi-tape-strip rotate-[2deg]" />
+              {/* Real masking tape at top-center */}
+              <div className="absolute top-[-14px] left-[38%] w-[100px] z-30 rotate-[-1deg] pointer-events-none select-none">
+                <img src={ASSETS.creative.maskingTapeFlat} alt="" className="w-full h-auto opacity-90" />
+              </div>
               
               <h3 className="font-poster text-2xl text-ketchup mb-4">THE STORY</h3>
               <p className="font-body text-base md:text-lg text-ink font-bold leading-relaxed mb-6">
@@ -707,28 +1218,50 @@ function App() {
                 <span className="font-marker text-lg text-ketchup">- The Grumble Crew</span>
               </div>
 
-              {/* Heart sticker attached to story sheet */}
-              <div className="absolute bottom-[-18px] left-8 w-16 rotate-[-10deg]">
+              {/* Heart sticker attached to story card */}
+              <div className="absolute bottom-[-16px] left-8 w-14 rotate-[-12deg] draggable-sticker cursor-grab z-20">
                 <img src={ASSETS.stickers.heart} alt="Heart" className="w-full h-auto filter drop-shadow-[3px_3px_0px_var(--color-ink)]" />
-              </div>
-            </div>
-
-            {/* Mascot sticker breaking the boundary */}
-            <div className="absolute bottom-[-40px] right-[-20px] w-48 md:w-56 z-20 wobbly pointer-events-none">
-              <img 
-                src={ASSETS.mascots.waving} 
-                alt="Waving mascot sticker" 
-                className="w-full h-auto filter drop-shadow-[5px_5px_0px_var(--color-ink)]" 
-              />
-              <div className="absolute top-[-25px] left-[-20px] bg-mustard border-2 border-ink py-1 px-4 rounded-xl shadow-[3px_3px_0px_var(--color-ink)] rotate-[-8deg]">
-                <span className="font-marker text-xs md:text-sm text-ink whitespace-nowrap">YALLA HABIBI!</span>
               </div>
             </div>
 
           </div>
 
+          {/* Right Polaroid Photo (Red Box 2) - Desktop Only */}
+          <div className="about-mascot hidden lg:block absolute right-[-110px] xl:right-[-160px] top-[40%] -translate-y-1/2 w-36 md:w-40 bg-cream border-3 border-ink p-2.5 pb-6 shadow-[5px_5px_0px_var(--color-ink)] rotate-[6deg] hover:scale-105 transition-all z-20 hover:z-30">
+            {/* Masking tape on scooter polaroid */}
+            <div className="absolute top-[-14px] right-[25%] w-18 rotate-[-6deg] pointer-events-none">
+              <img src={ASSETS.creative.maskingTapeFlat} className="w-full h-auto" />
+            </div>
+            {/* Image window */}
+            <div className="w-full aspect-square bg-[#1a1512] overflow-hidden relative border-2 border-ink">
+              <img src={ASSETS.creative.scooterMascot} className="w-full h-full object-cover" alt="Scooter Mascot" />
+            </div>
+            {/* Polaroid Caption */}
+            <div className="text-center font-marker text-[11px] text-ink mt-2.5 uppercase tracking-wider">Yalla Habibi!</div>
+          </div>
+
+          {/* Mobile-only mascots grid — stacked below columns */}
+          <div className="lg:hidden flex justify-center gap-6 mt-8 w-full z-20">
+            {/* Chef Polaroid */}
+            <div className="w-28 bg-cream border-3 border-ink p-1.5 pb-4 shadow-[3px_3px_0px_var(--color-ink)] rotate-[-6deg]">
+              <div className="w-full aspect-square bg-[#1a1512] overflow-hidden relative border-2 border-ink">
+                <img src={ASSETS.creative.chefMascot} className="w-full h-full object-cover scale-110 translate-y-1" alt="" />
+              </div>
+              <div className="text-center font-marker text-[9px] text-ink mt-1 uppercase">Our Chef!</div>
+            </div>
+            {/* Scooter Polaroid */}
+            <div className="w-32 bg-cream border-3 border-ink p-2 pb-5 shadow-[4px_4px_0px_var(--color-ink)] rotate-[4deg]">
+              <div className="w-full aspect-square bg-[#1a1512] overflow-hidden relative border-2 border-ink">
+                <img src={ASSETS.creative.scooterMascot} className="w-full h-full object-cover" alt="" />
+              </div>
+              <div className="text-center font-marker text-[9px] text-ink mt-1.5 uppercase">Yalla Habibi!</div>
+            </div>
+          </div>
+
         </div>
       </section>
+
+      </div>
 
       {/* 
          SCENE TRANSITION 2: Clean visual divider
@@ -743,132 +1276,72 @@ function App() {
       <section 
         ref={signatureSectionRef} 
         id="menu" 
-        className="relative w-full min-h-screen bg-cream py-24 overflow-hidden border-b-3 border-ink flex flex-col justify-center"
+        className="relative w-full min-h-screen bg-cream py-10 md:py-12 overflow-hidden border-b-3 border-ink flex flex-col justify-center"
       >
-        <div className="max-w-6xl mx-auto w-full px-6 md:px-12 mb-12 flex flex-col md:flex-row justify-between items-start md:items-end gap-6 relative z-10">
+        {/* Retro Diner Sticker illustration overlay */}
+        <div className="absolute right-6 top-6 w-24 h-24 hidden lg:block rotate-12 select-none z-10">
+          <img src="/New assets/menu/retro_diner_sticker.png" alt="Retro Diner" className="w-full h-auto filter drop-shadow-[3px_3px_0px_var(--color-ink)]" />
+        </div>
+
+        <div className="max-w-6xl mx-auto w-full px-6 md:px-12 mb-6 flex flex-col md:flex-row justify-between items-start md:items-end gap-4 relative z-10">
           <div>
             {/* Title Badge overlay */}
-            <div className="inline-block bg-ketchup text-cream font-poster text-sm py-1 px-3 border-2 border-ink shadow-[2.5px_2.5px_0px_var(--color-ink)] rotate-[-4deg] mb-3">
+            <div className="inline-block bg-ketchup text-cream font-poster text-xs py-1 px-2.5 border-2 border-ink shadow-[2px_2px_0px_var(--color-ink)] rotate-[-4deg] mb-2">
               Bahrain's Best
             </div>
             
-            <h2 className="font-poster text-4xl md:text-6xl text-ink text-left">
+            <h2 className="font-poster text-4xl md:text-5xl text-ink text-left">
               SIGNATURE ITEMS
             </h2>
           </div>
           
-          <div className="flex flex-col items-start md:items-end gap-2">
-            <span className="font-marker text-ketchup text-lg rotate-[4deg]">made fresh every single day!</span>
+          <div className="flex flex-col items-start md:items-end gap-1">
+            <span className="font-marker text-ketchup text-base rotate-[3deg]">made fresh every single day!</span>
             
             {/* Scroll Indicator with chomping burger/scooter */}
-            <div className="scroll-chomper-bar relative w-36 h-4 bg-paper-2 border-2 border-ink rounded-full overflow-hidden mt-1 hidden md:block">
-              <div className="scroll-chomper-thumb absolute top-0.5 left-0 w-8 h-2.5 bg-ketchup rounded-full transition-transform duration-75" />
+            <div className="scroll-chomper-bar relative w-48 h-8 bg-paper-2 border-3 border-ink rounded-full overflow-hidden mt-1 hidden md:block">
+              <div className="scroll-chomper-thumb absolute top-[2px] left-0 w-8 h-6 bg-ketchup rounded-full border-r-3 border-ink flex items-center justify-center text-sm font-bold text-cream select-none transition-transform duration-75">
+                🍔
+              </div>
             </div>
           </div>
         </div>
 
         {/* Pinned horizontal scrolling cards container */}
-        <div className="relative w-full overflow-x-auto md:overflow-x-hidden select-none px-6 md:px-12 py-6">
+        <div className="relative w-full overflow-x-auto md:overflow-x-hidden select-none px-6 md:px-12 pt-10 pb-6">
           <div 
             ref={signatureScrollRef} 
-            className="flex gap-8 md:gap-12 flex-nowrap w-max md:pl-12"
+            className="flex gap-6 md:gap-8 flex-nowrap w-max md:pl-12"
           >
             
-            {/* CARD 01: Grumble Double Smash */}
-            <div className="reveal-card relative w-[320px] md:w-[350px] bg-paper border-3 border-ink p-6 rounded-[24px_12px_28px_16px] shadow-[8px_8px_0px_var(--color-ink)] hover:scale-[1.04] hover:rotate-[1deg] transition-all duration-300 flex flex-col rotate-[-2deg]">
-              {/* Best Seller PNG Sticker badge */}
-              <div className="absolute -top-7 -left-7 w-20 z-20 rotate-[-12deg] wobbly hover:scale-110 transition-transform">
-                <img src={ASSETS.stickers.bestSeller} alt="Best Seller" className="w-full h-auto filter drop-shadow-[3px_3px_0px_var(--color-ink)]" />
-              </div>
-              
-              <div className="w-full aspect-[4/3] bg-cream border-2 border-ink rounded-xl overflow-hidden mb-4 relative">
-                <img src={ASSETS.hero.burgerDouble} alt="Grumble Double Smash" className="w-full h-full object-cover" />
-              </div>
+            {MENU_ITEMS.map((item, index) => (
+              <div 
+                key={item.id} 
+                className={`reveal-card relative w-[280px] md:w-[310px] bg-paper border-3 border-ink p-4 ${item.rounded} shadow-[8px_8px_0px_var(--color-ink)] hover:scale-[1.04] transition-all duration-300 flex flex-col ${index === MENU_ITEMS.length - 1 ? 'mr-12 md:mr-24' : ''}`}
+                style={{ transform: `rotate(${item.rotation})` }}
+              >
+                {/* Sticker badge */}
+                <div className="absolute -top-7 -left-7 w-20 z-20 rotate-[-12deg] wobbly hover:scale-110 transition-transform">
+                  <img src={item.sticker} alt="" className="w-full h-auto filter drop-shadow-[3px_3px_0px_var(--color-ink)]" />
+                </div>
+                
+                <div className="w-full h-32 md:h-36 bg-cream border-2 border-ink rounded-xl overflow-hidden mb-3 relative flex items-center justify-center p-2">
+                  <img src={item.img} alt={item.title} className="max-w-full max-h-full object-contain" />
+                </div>
 
-              <h3 className="font-poster text-xl md:text-2xl text-ink text-left mb-2">Double Smash</h3>
-              <p className="font-body text-sm font-bold text-ink/75 text-left mb-6 flex-grow">
-                Double smash patties, cheddar, pickles, and our signature grumble mustard-sauce in a wobbly brioche bun.
-              </p>
+                <h3 className="font-poster text-lg md:text-xl text-ink text-left mb-1.5">{item.title}</h3>
+                <p className="font-body text-xs font-bold text-ink/75 text-left mb-3 flex-grow leading-snug">
+                  {item.description}
+                </p>
 
-              <div className="flex justify-between items-center mt-auto">
-                <span className="font-poster text-xl text-ketchup">BD 3.200</span>
-                <a href="#stack-builder" className="font-body font-extrabold text-sm text-cream bg-ink px-4 py-2 border-2 border-ink rounded-lg hover:bg-ketchup hover:text-cream transition-colors wobbly-button">
-                  GIMME!
-                </a>
+                <div className="flex justify-between items-center mt-auto pt-2 border-t border-ink/5">
+                  <span className="font-poster text-lg text-ketchup">{item.price}</span>
+                  <a href="#stack-builder" className="font-body font-extrabold text-xs text-cream bg-ink px-3.5 py-1.5 border-2 border-ink rounded-lg hover:bg-ketchup hover:text-cream transition-colors wobbly-button">
+                    GIMME!
+                  </a>
+                </div>
               </div>
-            </div>
-
-            {/* CARD 02: Bahraini Fire cluck */}
-            <div className="reveal-card relative w-[320px] md:w-[350px] bg-paper border-3 border-ink p-6 rounded-[14px_28px_16px_24px] shadow-[8px_8px_0px_var(--color-ink)] hover:scale-[1.04] hover:rotate-[-1deg] transition-all duration-300 flex flex-col rotate-[1.5deg]">
-              {/* Hot & Spicy PNG Sticker badge */}
-              <div className="absolute -top-7 -left-7 w-20 z-20 rotate-[10deg] wobbly hover:scale-110 transition-transform">
-                <img src={ASSETS.stickers.kaBoom} alt="Hot & Spicy" className="w-full h-auto filter drop-shadow-[3px_3px_0px_var(--color-ink)]" />
-              </div>
-              
-              <div className="w-full aspect-[4/3] bg-cream border-2 border-ink rounded-xl overflow-hidden mb-4 relative">
-                <img src={ASSETS.hero.boxFries} alt="Bahraini Fire Cluck" className="w-full h-full object-cover" />
-              </div>
-
-              <h3 className="font-poster text-xl md:text-2xl text-ink text-left mb-2">Cluck &amp; Fries</h3>
-              <p className="font-body text-sm font-bold text-ink/75 text-left mb-6 flex-grow">
-                Crispy fried chicken breast, spicy house rub, maple glaze, shredded lettuce, and pickles with loaded crinkle cut fries.
-              </p>
-
-              <div className="flex justify-between items-center mt-auto">
-                <span className="font-poster text-xl text-ketchup">BD 3.600</span>
-                <a href="#stack-builder" className="font-body font-extrabold text-sm text-cream bg-ink px-4 py-2 border-2 border-ink rounded-lg hover:bg-ketchup hover:text-cream transition-colors wobbly-button">
-                  GIMME!
-                </a>
-              </div>
-            </div>
-
-            {/* CARD 03: The Wobbly Stack */}
-            <div className="reveal-card relative w-[320px] md:w-[350px] bg-paper border-3 border-ink p-6 rounded-[28px_16px_24px_12px] shadow-[8px_8px_0px_var(--color-ink)] hover:scale-[1.04] hover:rotate-[2deg] transition-all duration-300 flex flex-col rotate-[-1deg]">
-              {/* Local Favorite PNG Sticker badge */}
-              <div className="absolute -top-7 -left-7 w-20 z-20 rotate-[-8deg] wobbly hover:scale-110 transition-transform">
-                <img src={ASSETS.stickers.thumbsUp} alt="Local Favorite" className="w-full h-auto filter drop-shadow-[3px_3px_0px_var(--color-ink)]" />
-              </div>
-              
-              <div className="w-full aspect-[4/3] bg-cream border-2 border-ink rounded-xl overflow-hidden mb-4 relative">
-                <img src={ASSETS.hero.shakeMilk} alt="Wobbly Shake Combo" className="w-full h-full object-cover" />
-              </div>
-
-              <h3 className="font-poster text-xl md:text-2xl text-ink text-left mb-2">The Sweet Grumble</h3>
-              <p className="font-body text-sm font-bold text-ink/75 text-left mb-6 flex-grow">
-                A customized smashed beef single paired with a classic creamy rose-pistachio Bahraini milkshake.
-              </p>
-
-              <div className="flex justify-between items-center mt-auto">
-                <span className="font-poster text-xl text-ketchup">BD 4.100</span>
-                <a href="#stack-builder" className="font-body font-extrabold text-sm text-cream bg-ink px-4 py-2 border-2 border-ink rounded-lg hover:bg-ketchup hover:text-cream transition-colors wobbly-button">
-                  GIMME!
-                </a>
-              </div>
-            </div>
-
-            {/* CARD 04: Bahraini Rose Shake */}
-            <div className="reveal-card relative w-[320px] md:w-[350px] bg-paper border-3 border-ink p-6 rounded-[12px_24px_18px_28px] shadow-[8px_8px_0px_var(--color-ink)] hover:scale-[1.04] hover:rotate-[-2deg] transition-all duration-300 flex flex-col rotate-[2.5deg] mr-12 md:mr-24">
-              {/* Sweet Ending PNG Sticker badge */}
-              <div className="absolute -top-7 -left-7 w-20 z-20 rotate-[12deg] wobbly hover:scale-110 transition-transform">
-                <img src={ASSETS.stickers.heart} alt="Sweet Ending" className="w-full h-auto filter drop-shadow-[3px_3px_0px_var(--color-ink)]" />
-              </div>
-              
-              <div className="w-full aspect-[4/3] bg-cream border-2 border-ink rounded-xl overflow-hidden mb-4 relative">
-                <img src={ASSETS.hero.cupSoda} alt="Soda Pop" className="w-full h-full object-cover" />
-              </div>
-
-              <h3 className="font-poster text-xl md:text-2xl text-ink text-left mb-2">Retro Soda Pop</h3>
-              <p className="font-body text-sm font-bold text-ink/75 text-left mb-6 flex-grow">
-                Fizzy handmade cola infused with local citrus and spices, served in our collectible retro paper cup.
-              </p>
-
-              <div className="flex justify-between items-center mt-auto">
-                <span className="font-poster text-xl text-ketchup">BD 1.500</span>
-                <a href="#stack-builder" className="font-body font-extrabold text-sm text-cream bg-ink px-4 py-2 border-2 border-ink rounded-lg hover:bg-ketchup hover:text-cream transition-colors wobbly-button">
-                  GIMME!
-                </a>
-              </div>
-            </div>
+            ))}
 
           </div>
         </div>
@@ -892,7 +1365,7 @@ function App() {
         id="stack-builder" 
         className="relative w-full min-h-screen bg-paper py-24 border-b-3 border-ink overflow-hidden"
       >
-        <div className="max-w-6xl mx-auto px-6 md:px-12 grid grid-cols-1 lg:grid-cols-[45fr_55fr] gap-12 lg:gap-20 items-center">
+        <div className="max-w-6xl mx-auto px-6 md:px-12 grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center">
           
           {/* Left Column: Visual Exploded Burger Stack */}
           <div className="relative w-full min-h-[500px] bg-cream border-3 border-ink p-8 rounded-[16px_28px_12px_24px] shadow-[10px_10px_0px_var(--color-ink)] flex flex-col items-center justify-between wobbly">
@@ -903,25 +1376,20 @@ function App() {
             </div>
 
             {/* Interactive layers stack */}
-            <div className="relative w-full h-[380px] flex flex-col justify-center items-center cursor-grab active:cursor-grabbing">
-              
-              {INGREDIENT_META.map((ing, index) => {
-                const isActive = activeLayers.includes(ing.id)
-                
-                // Calculate stacking translations dynamically based on which elements are active
-                // Active elements should settle, inactive ones are hidden or slide off slightly
+            <div className="relative w-full h-[340px] flex flex-col justify-center items-center cursor-grab active:cursor-grabbing overflow-hidden rounded-lg">
+              {activeLayers.map((layerId, index) => {
+                const ing = INGREDIENT_META.find(item => item.id === layerId)
+                if (!ing) return null
+                const offsetIndex = activeLayers.length - 1 - index
                 return (
                   <div
-                    key={ing.id}
-                    className={`layer-item-${ing.id} stack-layer-anim w-48 md:w-56 select-none absolute transition-all duration-500`}
+                    key={`${layerId}-${index}`}
+                    className={`layer-item-${layerId} layer-index-${index} stack-layer-anim w-36 md:w-44 select-none absolute`}
                     style={{
-                      zIndex: INGREDIENT_META.length - index + 10,
-                      // Calculate offset dynamically based on active count and index
-                      transform: isActive 
-                        ? `translateY(${activeLayers.filter((_, i) => i > activeLayers.indexOf(ing.id)).length * -26}px) scale(1) rotate(${(index % 2 === 0 ? 1 : -1) * 1.5}deg)`
-                        : `translateY(-300px) scale(0.3) rotate(${15}deg)`,
-                      opacity: isActive ? 1 : 0,
-                      pointerEvents: isActive ? 'auto' : 'none'
+                      zIndex: activeLayers.length - 1 - index + 10,
+                      transform: `translateY(${(offsetIndex - (activeLayers.length - 1) / 2) * -18}px) scale(1) rotate(${(index % 2 === 0 ? 1 : -1) * 1.5}deg)`,
+                      opacity: 1,
+                      pointerEvents: 'auto'
                     }}
                   >
                     <img 
@@ -933,6 +1401,46 @@ function App() {
                 )
               })}
             </div>
+
+            {/* BanhMì Vietnam-style anatomy dotted pointer labels */}
+            {activeLayers.length >= 3 && (
+              <div className="anatomy-pointers absolute inset-0 pointer-events-none hidden lg:block" aria-hidden="true">
+                {/* Left pointer — points to the top-most non-bun ingredient */}
+                {(() => {
+                  const topIng = INGREDIENT_META.find(item => item.id === (activeLayers[1] || activeLayers[0]))
+                  return topIng ? (
+                    <div className="anatomy-pointer-left absolute top-[80px] left-[-70px] flex items-center gap-1">
+                      <div className="anatomy-label bg-cream/90 border-2 border-ink px-3 py-1 rounded-lg shadow-[2px_2px_0px_var(--color-ink)] rotate-[-4deg]">
+                        <span className="font-marker text-[11px] text-ketchup whitespace-nowrap">{topIng.label}</span>
+                      </div>
+                      <img src={ASSETS.creative.dottedArrow1} alt="" className="w-16 h-auto rotate-[15deg] opacity-70" />
+                    </div>
+                  ) : null
+                })()}
+                {/* Right pointer — points to a middle ingredient */}
+                {(() => {
+                  const midIdx = Math.floor(activeLayers.length / 2)
+                  const midIng = INGREDIENT_META.find(item => item.id === activeLayers[midIdx])
+                  return midIng ? (
+                    <div className="anatomy-pointer-right absolute top-[160px] right-[-70px] flex flex-row-reverse items-center gap-1">
+                      <div className="anatomy-label bg-cream/90 border-2 border-ink px-3 py-1 rounded-lg shadow-[2px_2px_0px_var(--color-ink)] rotate-[3deg]">
+                        <span className="font-marker text-[11px] text-mustard whitespace-nowrap">{midIng.label}</span>
+                      </div>
+                      <img src={ASSETS.creative.dottedArrow2} alt="" className="w-16 h-auto rotate-[-160deg] opacity-70 scale-x-[-1]" />
+                    </div>
+                  ) : null
+                })()}
+                {/* Bottom-left pointer — points to the base bun */}
+                {activeLayers.includes('bunBottom') && (
+                  <div className="anatomy-pointer-bottom absolute bottom-[60px] left-[-60px] flex items-center gap-1">
+                    <div className="anatomy-label bg-cream/90 border-2 border-ink px-3 py-1 rounded-lg shadow-[2px_2px_0px_var(--color-ink)] rotate-[-2deg]">
+                      <span className="font-marker text-[11px] text-pickle whitespace-nowrap">Toasted Potato Base</span>
+                    </div>
+                    <img src={ASSETS.creative.dottedArrow3} alt="" className="w-14 h-auto rotate-[30deg] opacity-70" />
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* Bottom arrow annotation doodle */}
             <div className="absolute top-24 left-[-45px] w-24 rotate-[6deg] hidden lg:block">
@@ -949,21 +1457,29 @@ function App() {
           </div>
 
           {/* Right Column: Toggles & Receipt Tally */}
-          <div className="flex flex-col items-start text-left relative z-10">
+          <div className="flex flex-col items-start text-left relative z-10 w-full">
+            
+            {/* Dynamic Grumble Scale Name */}
+            <div className="relative mb-6 rotate-[-2.5deg] wobbly z-20">
+              <div className="font-poster text-sm md:text-base text-cream bg-ketchup py-2.5 px-6 border-3 border-ink rounded-lg shadow-[3px_3px_0px_var(--color-ink)]">
+                🍔 STACK LEVEL: {getGrumbleScaleName()}
+              </div>
+            </div>
+
             <h2 className="font-poster text-4xl md:text-6xl text-ink mb-4">STACK YOUR OWN</h2>
             <p className="font-body text-lg font-bold text-ink/80 mb-8 leading-relaxed">
               Add layers, strip 'em down. Click an ingredient to toggle it. Make a double patty, double cheese monster, and watch the receipt update.
             </p>
 
             {/* Layers Toggles Container */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 w-full mb-8">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 w-full mb-6">
               {INGREDIENT_META.map((ing) => {
                 const isActive = activeLayers.includes(ing.id)
                 return (
                   <button
                     key={ing.id}
                     onClick={() => toggleIngredient(ing.id)}
-                    className={`font-body font-extrabold text-sm py-2.5 px-4 border-2 border-ink rounded-lg flex items-center justify-between transition-all wobbly-button ${
+                    className={`font-body font-extrabold text-sm py-2.5 px-4 border-2 border-ink rounded-lg flex items-center justify-between transition-all wobbly-button toggle-ingredient-btn ${
                       isActive 
                         ? 'bg-mustard text-ink shadow-[2px_2px_0px_var(--color-ink)] translate-y-[1px]' 
                         : 'bg-cream text-ink/75 hover:bg-paper-2 hover:text-ink shadow-[4px_4px_0px_var(--color-ink)]'
@@ -974,6 +1490,22 @@ function App() {
                   </button>
                 )
               })}
+            </div>
+
+            {/* Control Actions (Randomize / Reset) */}
+            <div className="flex flex-col sm:flex-row gap-4 w-full mb-8 z-10">
+              <button
+                onClick={randomizeStack}
+                className="flex-1 font-body font-extrabold text-sm py-3 px-5 border-2 border-ink rounded-lg bg-mustard text-ink hover:translate-y-[-1px] shadow-[4px_4px_0px_var(--color-ink)] hover:shadow-[5px_5px_0px_var(--color-ink)] transition-all wobbly-button"
+              >
+                🔀 Randomize Stack
+              </button>
+              <button
+                onClick={resetStack}
+                className="flex-1 font-body font-extrabold text-sm py-3 px-5 border-2 border-ink rounded-lg bg-cream text-ink hover:translate-y-[-1px] shadow-[4px_4px_0px_var(--color-ink)] hover:shadow-[5px_5px_0px_var(--color-ink)] transition-all wobbly-button"
+              >
+                🧹 Clean Plate (Reset)
+              </button>
             </div>
 
             {/* Receipt Summary Card */}
@@ -992,11 +1524,12 @@ function App() {
                   <span>BD 2.500</span>
                 </div>
                 
-                {/* Active items tally list */}
-                {INGREDIENT_META.map((ing) => {
-                  if (!activeLayers.includes(ing.id)) return null
+                {/* Active items tally list mapping over activeLayers directly */}
+                {activeLayers.map((layerId, index) => {
+                  const ing = INGREDIENT_META.find(item => item.id === layerId)
+                  if (!ing) return null
                   return (
-                    <div key={ing.id} className="flex justify-between pl-4 text-xs font-semibold text-ink/80">
+                    <div key={`${layerId}-${index}`} className="flex justify-between pl-4 text-xs font-semibold text-ink/80">
                       <span>+ {ing.label}</span>
                       <span>BD {ing.price.toFixed(3)}</span>
                     </div>
@@ -1148,7 +1681,7 @@ function App() {
           <img src={ASSETS.backgrounds.yellowSplats} alt="" className="w-full h-auto" />
         </div>
 
-        <div className="max-w-6xl mx-auto px-6 md:px-12 grid grid-cols-1 lg:grid-cols-[55fr_45fr] gap-16 items-center relative z-10">
+        <div className="max-w-6xl mx-auto px-6 md:px-12 grid grid-cols-1 lg:grid-cols-2 gap-16 items-center relative z-10">
           
           {/* Left Column: Road Map Poster Frame */}
           <div className="relative w-full bg-cream border-3 border-ink p-6 rounded-[24px_16px_28px_12px] shadow-[10px_10px_0px_var(--color-ink)] rotate-[-2deg] flex flex-col justify-center items-center wobbly">
@@ -1243,7 +1776,7 @@ function App() {
                 onClick={() => toggleAccordion(0)}
                 className="w-full py-4 px-6 font-poster text-base md:text-lg text-ink hover:text-ketchup transition-colors flex justify-between items-center text-left"
               >
-                <span>WHY DOES IT CALLED GRUMBLE?</span>
+                <span>WHY IS IT CALLED GRUMBLE?</span>
                 <ChevronDown className="faq-chevron-0 w-5 h-5 text-ink transition-transform duration-300" />
               </button>
               
@@ -1301,20 +1834,6 @@ function App() {
         </div>
       </section>
 
-      {/* 
-         SCENE TRANSITION 6: Cheese drip melt transition running along the seam 
-         Vertical scaleY driven by ScrollTrigger 
-      */}
-      <div className="relative w-full h-[60px] bg-paper overflow-visible z-20 pointer-events-none">
-        <div className="footer-cheese-melt absolute top-[-10px] left-0 w-full h-[80px] origin-top select-none">
-          <img 
-            src={ASSETS.sauces.sauceSplash} 
-            alt="Cheese melt" 
-            className="w-full h-full object-cover scale-y-[-1] opacity-95 filter drop-shadow-[0px_4px_0px_var(--color-ink)]" 
-          />
-        </div>
-      </div>
-
       {/* ==========================================================================
          SCENE 07: FOOTER — "The Final Melt"
          ========================================================================== */}
@@ -1322,6 +1841,25 @@ function App() {
         id="footer" 
         className="relative w-full bg-ink text-cream py-16 overflow-hidden"
       >
+        {/* Cheese drip melt transition running flush along the seam */}
+        <div className="footer-cheese-melt absolute top-0 left-0 w-full h-[80px] origin-top select-none pointer-events-none z-20">
+          <svg 
+            viewBox="0 0 1200 120" 
+            preserveAspectRatio="none" 
+            className="w-full h-full fill-mustard filter drop-shadow-[0px_4px_0px_var(--color-ink)]"
+          >
+            <path d="M0,0 L1200,0 L1200,20 
+                     C1180,20 1160,0 1120,0
+                     C1070,0 1080,90 1040,90 C1000,90 1010,0 960,0
+                     C910,0 920,50 880,50 C840,50 850,0 800,0
+                     C750,0 760,100 720,100 C680,100 690,0 640,0
+                     C590,0 600,70 560,70 C520,70 530,0 480,0
+                     C430,0 440,110 400,110 C360,110 370,0 320,0
+                     C270,0 280,60 240,60 C200,60 210,0 160,0
+                     C110,0 120,90 80,90 C40,90 50,0 0,0 Z" 
+            />
+          </svg>
+        </div>
         {/* Giant pointing mascot sticker breaking in from bottom right */}
         <div className="absolute bottom-[-15px] right-[-20px] w-48 md:w-56 select-none opacity-90 rotate-[-12deg] z-10 pointer-events-none">
           <img src={ASSETS.mascots.pointing} alt="Mascot pointing" className="w-full h-auto filter drop-shadow-[0px_0px_10px_rgba(251,246,233,0.15)]" />
