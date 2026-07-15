@@ -3,11 +3,10 @@ import gsap from 'gsap'
 
 interface PreloaderProps {
   assets: any
-  heroBurgerRef: React.RefObject<HTMLDivElement | null>
   onComplete: () => void
 }
 
-export const Preloader: React.FC<PreloaderProps> = ({ assets, heroBurgerRef, onComplete }) => {
+export const Preloader: React.FC<PreloaderProps> = ({ assets, onComplete }) => {
   const containerRef = useRef<HTMLDivElement>(null)
   const preloaderBurgerRef = useRef<HTMLDivElement>(null)
 
@@ -181,11 +180,6 @@ export const Preloader: React.FC<PreloaderProps> = ({ assets, heroBurgerRef, onC
       }
 
       const runFlipTransition = () => {
-        if (!heroBurgerRef.current) {
-          gsap.delayedCall(0.1, runFlipTransition)
-          return
-        }
-
         // Animate the preloader burger flying up out of the screen
         if (preloaderBurgerRef.current) {
           gsap.to(preloaderBurgerRef.current, {

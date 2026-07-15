@@ -940,7 +940,6 @@ function App() {
       {isPreloaderActive && (
         <Preloader
           assets={ASSETS}
-          heroBurgerRef={heroBuildRef}
           onComplete={() => setIsPreloaderActive(false)}
         />
       )}
